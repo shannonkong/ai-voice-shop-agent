@@ -1,5 +1,7 @@
-"""Tests for the Amazon Reviews 2023 ingestion, on small gzipped fixtures that
-mimic the real meta / review JSONL formats (3 cleaners + 1 vitamin)."""
+"""Tests for the Amazon Reviews 2023 ingestion, on small plain-JSONL fixtures that
+mimic the real meta / review formats (3 cleaners + 1 vitamin). Fixtures are stored
+uncompressed so nothing (browser, Windows Explorer) can silently unzip and rename
+them; gzip reading is tested separately below."""
 from pathlib import Path
 
 import pandas as pd
@@ -7,8 +9,8 @@ import pandas as pd
 from voiceshop.data import ingest_2023 as ing
 
 FIX = Path(__file__).parent / "fixtures"
-META = FIX / "meta_2023_sample.jsonl.gz"
-REVIEWS = FIX / "reviews_2023_sample.jsonl.gz"
+META = FIX / "meta_2023_sample.jsonl"
+REVIEWS = FIX / "reviews_2023_sample.jsonl"
 
 
 def test_profile_categories():
@@ -122,3 +124,47 @@ def test_real_data_fixes(tmp_path):
 
 def test_html_cleaned():
     assert ing._clean("Great!<br /><br />Works &amp; shines") == "Great! Works & shines"
+
+
+def test_negated_hazards_are_not_tagged():
+    from voiceshop.data.ingest import CLEANING_HAZARDS, find_hazards
+    neg = [
+        "Non-corrosive, biodegradable formula",
+        "No ammonia, bleach or phosphates",
+        "Contains no ammonia",
+        "Free of bleach and dyes",
+        "Ammonia, bleach and phosphate free",
+        "Our ammonia-free spray",
+        "Does not contain sodium hypochlorite",
+    ]
+    for text in neg:
+        assert find_hazards(text, CLEANING_HAZARDS) == [], text
+    pos = {
+        "Corrosive. Causes burns.": "corrosive",
+        "Contains ammonia. Do not mix with bleach.": "contains_ammonia",
+        "No phosphates. Contains bleach (sodium hypochlorite).": "contains_bleach",
+        "Flammable aerosol": "flammable",
+    }
+    for text, tag in pos.items():
+        assert tag in find_hazards(text, CLEANING_HAZARDS), text
+
+
+def test_safety_claim_tags_and_broken_chars():
+    from voiceshop.data.ingest import CLEANING_ATTRIBUTES, find_tags
+    assert "pet_safe" in find_tags("Hardwood cleaner safe around pets", CLEANING_ATTRIBUTES)
+    assert "kid_safe" in find_tags("Kid-safe formula", CLEANING_ATTRIBUTES)
+    assert ing._clean("Bona� Hardwood") == "Bona Hardwood"
+
+
+def test_gzip_and_mislabeled_files(tmp_path):
+    """Real downloads arrive gzipped, unzipped, or unzipped but still named .gz."""
+    import gzip
+    raw = META.read_bytes()
+    gz = tmp_path / "meta.jsonl.gz"
+    gz.write_bytes(gzip.compress(raw))
+    plain_named_gz = tmp_path / "plain.jsonl.gz"
+    plain_named_gz.write_bytes(raw)
+    gz_named_plain = tmp_path / "gz.jsonl"
+    gz_named_plain.write_bytes(gzip.compress(raw))
+    for path in (gz, plain_named_gz, gz_named_plain):
+        assert sum(1 for _ in ing.iter_jsonl(path)) == 4, path.name

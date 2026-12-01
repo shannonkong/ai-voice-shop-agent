@@ -62,6 +62,9 @@ CLEANING_ATTRIBUTES: dict[str, str] = {
     "stainless_safe": r"stainless[- ]steel",
     "disinfectant": r"disinfect|kills 99(\.9)?%|antibacterial|sanitiz",
     "refill": r"\brefill",
+    # Seller claims, not verified facts: the Answerer must present them as "listed as".
+    "pet_safe": r"pet[- ]?(safe|friendly)|safe (for|around) (your )?(pets|dogs|cats)",
+    "kid_safe": r"(kid|child|baby|family)[- ]?(safe|friendly)|safe (for|around) (your )?(kids|children|babies|family)",
 }
 CLEANING_HAZARDS: dict[str, str] = {
     "contains_bleach": r"(?<!no )(?<!free of )\b(sodium hypochlorite|chlorine bleach|with bleach|contains bleach)\b",
@@ -262,6 +265,30 @@ def category_parts(raw) -> list[str]:
 
 def find_tags(text: str, patterns: dict[str, str]) -> list[str]:
     return sorted(tag for tag, pat in patterns.items() if re.search(pat, text, re.I))
+
+
+# A negation shortly before a mention ("non-corrosive", "no ammonia, bleach or dyes",
+# "free of bleach", "does not contain ammonia"), with no sentence break in between.
+_NEG_BEFORE = re.compile(
+    r"(?:\b(?:no|non|not|without|zero|never|nor|free of|free from|contains no|"
+    r"does not contain|doesn't contain|do not contain)\b|0%)[\w\s,/&'-]{0,40}$",
+    re.I,
+)
+# "...-free" shortly after a mention ("ammonia-free", "ammonia, bleach and phosphate free").
+_FREE_AFTER = re.compile(r"^[\w\s,/&'-]{0,40}?(?:-|\b)free\b", re.I)
+
+
+def is_negated(text: str, start: int, end: int) -> bool:
+    return bool(_NEG_BEFORE.search(text[max(0, start - 60):start]) or _FREE_AFTER.search(text[end:end + 60]))
+
+
+def find_hazards(text: str, patterns: dict[str, str]) -> list[str]:
+    """Like find_tags, but a hazard counts only if at least one mention is NOT negated."""
+    tags = []
+    for tag, pat in patterns.items():
+        if any(not is_negated(text, m.start(), m.end()) for m in re.finditer(pat, text, re.I)):
+            tags.append(tag)
+    return sorted(tags)
 
 
 _PIECES_RE = re.compile(r"(\d[\d,]{0,5})\s*-?\s*(?:pc|pcs|piece|pieces)\b", re.I)
@@ -480,7 +507,7 @@ def normalize(df: pd.DataFrame, cfg: "SliceConfig | None" = None) -> pd.DataFram
     out["ingredients"] = g("ingredients").map(_text)          # empty in this dataset
     out["materials"] = blob.map(lambda t: find_phrases(t, cfg.material_patterns))
     out["attributes"] = blob.map(lambda t: find_tags(t, cfg.attribute_patterns))
-    out["hazards"] = blob.map(lambda t: find_tags(t, cfg.hazard_patterns))
+    out["hazards"] = blob.map(lambda t: find_hazards(t, cfg.hazard_patterns))
 
     feats = out["features"].map(" ".join)
     # Age fallback: many listings say "Ages 8+" / "for ages 3 and up" in title or bullets.

@@ -43,6 +43,7 @@ from .ingest import (
     CLEANING_ATTRIBUTES,
     CLEANING_HAZARDS,
     CLEANING_INGREDIENTS,
+    find_hazards,
     find_phrases,
     find_tags,
     guess_brands,
@@ -131,9 +132,9 @@ _TAG_RE = re.compile(r"<[^>]+>")
 
 
 def _clean(s) -> str:
-    """Whitespace-normalize, decode HTML entities, and drop tags like <br />."""
+    """Whitespace-normalize, decode HTML entities, drop tags like <br /> and broken characters."""
     t = html.unescape(str(s or ""))
-    t = _TAG_RE.sub(" ", t)
+    t = _TAG_RE.sub(" ", t).replace("\ufffd", "")   # drop broken characters ("Bona\ufffd")
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -239,7 +240,7 @@ def normalize_meta(rec: dict, cfg: Slice2023Config) -> dict:
         "ingredients_source": ingr_src,
         "scent": _detail(d, "Scent"),
         "attributes": find_tags(blob, cfg.attribute_patterns),
-        "hazards": find_tags(blob, cfg.hazard_patterns),
+        "hazards": find_hazards(blob, cfg.hazard_patterns),
         "details": json.dumps(d, ensure_ascii=False) if d else "",
         "url": f"https://www.amazon.com/dp/{asin}" if asin else None,
         "image_url": image_url,

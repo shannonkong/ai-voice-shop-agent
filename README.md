@@ -8,8 +8,9 @@ A voice-to-voice, multi-agent assistant for household-cleaning product discovery
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Data ingestion → `products.parquet` + `reviews.parquet` (Amazon Reviews 2023, household cleaning) | 🔄 pipeline + tests done; run on the real files |
-| 2 | Embeddings index + MCP server (`rag.search`, `web.search`) | ⏳ |
+| 1 | Data ingestion → `products.parquet` + `reviews.parquet` (Amazon Reviews 2023, household cleaning, ~21K products) | ✅ |
+| 2a | Embeddings index + hybrid search (what `rag.search` runs) | ✅ code + tests; build on the real catalog |
+| 2b | MCP server (`rag.search`, `web.search`), see [docs/MCP.md](docs/MCP.md) | ✅ code + tests; smoke-test with your Serper key |
 | 3 | LangGraph agents | ⏳ |
 | 4 | Voice (Whisper, TTS) + Streamlit UI | ⏳ |
 | 5 | ProofAgent evaluation | ⏳ |
@@ -47,7 +48,7 @@ The catalog is the household-cleaning slice of the **Health & Household** catego
    - `reviews.parquet`: the top 5 reviews per product, by helpful votes, verified purchase and length
    - `ingest_report.json`: counts, field coverage and warnings
 
-Run the tests with `PYTHONPATH=src pytest -q`. They use small gzipped fixtures in `tests/fixtures/`.
+Run the tests with `python -m pytest -q` (settings in `pytest.ini`). They use small gzipped fixtures in `tests/fixtures/`.
 
 ### Product schema (`products.parquet`)
 
@@ -68,6 +69,36 @@ Run the tests with `PYTHONPATH=src pytest -q`. They use small gzipped fixtures i
 ### Review schema (`reviews.parquet`)
 
 `review_id`, `product_id`, `doc_id`, `stars`, `title`, `snippet` (≤300 chars), `helpful_vote`, `verified_purchase`, `timestamp`.
+
+## Phase 2a: search index
+
+```bash
+python scripts/build_index.py --limit 500        # quick trial (~1 min)
+python scripts/build_index.py                    # full catalog
+python scripts/search_cli.py "eco-friendly stainless steel cleaner" --max-price 15
+python scripts/search_cli.py "streak free glass cleaner" --sort rating --exclude-hazard contains_ammonia
+```
+
+The first run downloads the embedding model (`EMBEDDING_MODEL`, default `sentence-transformers/all-MiniLM-L6-v2`, ~90 MB). Before every load, the code downloads the model files explicitly (3 tries), checks that the config, weights and tokenizer are all present, and falls back to the cache when offline. A half-finished download fails with a message naming what's missing. For a step-by-step report, run `python scripts/check_embedding_env.py`. The index goes to `data/index/`, which is gitignored: `vectors.faiss`, `docs.parquet`, `reviews.parquet`, `manifest.json`.
+
+How a search runs (`src/voiceshop/rag/search.py`):
+
+1. **Metadata filters** pick the allowed products: price range (`include_unpriced` keeps products with no known price), minimum rating and rating count, brand, category, required tags, excluded hazards, scent.
+2. **Vector search** (FAISS, exact cosine) and **keyword search** (BM25) each rank the allowed products against the query.
+3. **Reciprocal-rank fusion** combines the two rankings.
+4. A **relevance gate** drops candidates much weaker than the best match, so sorting by price or rating only reorders products that fit the query.
+5. **Sort:** `relevance`, `rating` (weighted, so a 5.0 from 3 ratings doesn't beat a 4.6 from 2,000), `price` or `price_per_oz`. Unknown prices go last.
+
+Each result carries its `doc_id`, the product URL, rating source, tags, hazards, two review snippets with their `review_id`s, and the scores behind its rank.
+
+## Phase 2b: MCP server
+
+```bash
+python scripts/mcp_smoke.py                # starts the server, lists tools, calls rag.search + web.search
+python scripts/run_mcp.py                  # run the server on its own (stdio)
+```
+
+Tool schemas, caching, rate limiting, domain allowlist and logging are documented in [docs/MCP.md](docs/MCP.md). Machine-readable schemas are in [docs/mcp_tools.json](docs/mcp_tools.json).
 
 ### Earlier dataset (fallback)
 
@@ -124,8 +155,8 @@ The agent's prompts must not claim more than the catalog actually holds.
 data/raw/            raw Kaggle CSV (gitignored)
 data/processed/      parquet outputs (gitignored, rebuilt by scripts)
 notebooks/           01_ingest.ipynb (2020 fallback)
-scripts/             build_data_2023.py, build_data.py (2020 fallback); later build_index.py, run_mcp.py
-src/voiceshop/       package: data/, later rag/, mcp/, agents/, voice/, ui/
+scripts/             build_data_2023.py, build_index.py, search_cli.py, run_mcp.py, mcp_smoke.py, …
+src/voiceshop/       package: data/, rag/, mcp_server/; later agents/, voice/, ui/
 prompts/             prompt disclosure, one file per LangGraph node
 tests/               pytest + synthetic fixture
 docs/                proposal, architecture, evaluation write-ups

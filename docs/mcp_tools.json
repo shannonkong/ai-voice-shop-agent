@@ -1,0 +1,771 @@
+[
+  {
+    "name": "rag.search",
+    "description": "Search the private household-cleaning catalog (Amazon Reviews 2023, ~21K products) with hybrid vector + keyword retrieval and metadata filters. Returns ranked products with doc_id citations, rating source, tags, hazards and review snippets (each with review_id).",
+    "inputSchema": {
+      "$defs": {
+        "RagFilters": {
+          "description": "Metadata filters applied BEFORE ranking. Omit a field to leave it open.",
+          "properties": {
+            "max_price": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Maximum catalog price in USD.",
+              "title": "Max Price"
+            },
+            "min_price": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Minimum catalog price in USD.",
+              "title": "Min Price"
+            },
+            "include_unpriced": {
+              "default": false,
+              "description": "With a price filter, also return products whose price is unknown (about half the catalog). Check those with web.search.",
+              "title": "Include Unpriced",
+              "type": "boolean"
+            },
+            "min_rating": {
+              "anyOf": [
+                {
+                  "maximum": 5,
+                  "minimum": 1,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Minimum average star rating.",
+              "title": "Min Rating"
+            },
+            "min_rating_count": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Minimum number of ratings.",
+              "title": "Min Rating Count"
+            },
+            "brands": {
+              "description": "Brand names; case-insensitive partial match.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Brands",
+              "type": "array"
+            },
+            "categories": {
+              "description": "Category words matched against the category path, e.g. 'glass', 'floor', 'metal polishes'.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Categories",
+              "type": "array"
+            },
+            "attributes_all": {
+              "description": "Product must have ALL of these tags (seller claims mined from the listing).",
+              "items": {
+                "enum": [
+                  "eco_friendly",
+                  "plant_based",
+                  "biodegradable",
+                  "non_toxic",
+                  "fragrance_free",
+                  "ammonia_free",
+                  "bleach_free",
+                  "stainless_safe",
+                  "disinfectant",
+                  "refill",
+                  "pet_safe",
+                  "kid_safe"
+                ],
+                "type": "string"
+              },
+              "title": "Attributes All",
+              "type": "array"
+            },
+            "attributes_any": {
+              "description": "Product must have AT LEAST ONE of these tags.",
+              "items": {
+                "enum": [
+                  "eco_friendly",
+                  "plant_based",
+                  "biodegradable",
+                  "non_toxic",
+                  "fragrance_free",
+                  "ammonia_free",
+                  "bleach_free",
+                  "stainless_safe",
+                  "disinfectant",
+                  "refill",
+                  "pet_safe",
+                  "kid_safe"
+                ],
+                "type": "string"
+              },
+              "title": "Attributes Any",
+              "type": "array"
+            },
+            "exclude_hazards": {
+              "description": "Drop products whose listing mentions these hazards.",
+              "items": {
+                "enum": [
+                  "contains_bleach",
+                  "contains_ammonia",
+                  "contains_acid",
+                  "corrosive",
+                  "flammable",
+                  "keep_from_children"
+                ],
+                "type": "string"
+              },
+              "title": "Exclude Hazards",
+              "type": "array"
+            },
+            "scent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scent word, e.g. 'lemon', 'unscented'.",
+              "title": "Scent"
+            },
+            "exclude_doc_ids": {
+              "description": "doc_ids to leave out (e.g. already shown).",
+              "items": {
+                "type": "string"
+              },
+              "title": "Exclude Doc Ids",
+              "type": "array"
+            }
+          },
+          "title": "RagFilters",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "query": {
+          "description": "What the user wants, in plain words (e.g. 'streak-free stainless steel cleaner').",
+          "title": "Query",
+          "type": "string"
+        },
+        "filters": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RagFilters"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional metadata filters."
+        },
+        "k": {
+          "default": 5,
+          "description": "Number of results.",
+          "maximum": 10,
+          "minimum": 1,
+          "title": "K",
+          "type": "integer"
+        },
+        "sort": {
+          "default": "relevance",
+          "description": "Order among relevant products. Unknown prices sort last.",
+          "enum": [
+            "relevance",
+            "rating",
+            "price",
+            "price_per_oz"
+          ],
+          "title": "Sort",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "rag_searchArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "RagResult": {
+          "properties": {
+            "doc_id": {
+              "description": "Citation key for this product (amz2023-<ASIN>).",
+              "title": "Doc Id",
+              "type": "string"
+            },
+            "sku": {
+              "description": "Amazon parent ASIN.",
+              "title": "Sku",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "brand": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brand"
+            },
+            "price": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Catalog price when the dataset was collected; null if unknown.",
+              "title": "Price"
+            },
+            "price_known": {
+              "title": "Price Known",
+              "type": "boolean"
+            },
+            "price_flag": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "'outlier' if the listed price was implausible and removed.",
+              "title": "Price Flag"
+            },
+            "size_oz": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Size Oz"
+            },
+            "price_per_oz": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Price Per Oz"
+            },
+            "rating": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rating"
+            },
+            "rating_count": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rating Count"
+            },
+            "rating_source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "'amazon' (product page average) or 'review_mean' (mean of review stars).",
+              "title": "Rating Source"
+            },
+            "weighted_rating": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rating adjusted for number of ratings; used by sort='rating'.",
+              "title": "Weighted Rating"
+            },
+            "ingredients": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ingredients"
+            },
+            "ingredients_source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "'details' (listed by seller) or 'mined' (phrases from text).",
+              "title": "Ingredients Source"
+            },
+            "scent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scent"
+            },
+            "attributes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Attributes",
+              "type": "array"
+            },
+            "hazards": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Hazards",
+              "type": "array"
+            },
+            "category": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            },
+            "category_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Path"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Url"
+            },
+            "review_snippets": {
+              "items": {
+                "$ref": "#/$defs/ReviewSnippet"
+              },
+              "title": "Review Snippets",
+              "type": "array"
+            },
+            "scores": {
+              "additionalProperties": true,
+              "title": "Scores",
+              "type": "object"
+            }
+          },
+          "required": [
+            "doc_id",
+            "sku",
+            "title",
+            "brand",
+            "price",
+            "price_known",
+            "price_flag",
+            "size_oz",
+            "price_per_oz",
+            "rating",
+            "rating_count",
+            "rating_source",
+            "weighted_rating",
+            "ingredients",
+            "ingredients_source",
+            "scent",
+            "attributes",
+            "hazards",
+            "category",
+            "category_path",
+            "url",
+            "review_snippets",
+            "scores"
+          ],
+          "title": "RagResult",
+          "type": "object"
+        },
+        "ReviewSnippet": {
+          "properties": {
+            "review_id": {
+              "title": "Review Id",
+              "type": "string"
+            },
+            "stars": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stars"
+            },
+            "snippet": {
+              "title": "Snippet",
+              "type": "string"
+            }
+          },
+          "required": [
+            "review_id",
+            "stars",
+            "snippet"
+          ],
+          "title": "ReviewSnippet",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "sort": {
+          "title": "Sort",
+          "type": "string"
+        },
+        "matched": {
+          "description": "Products that passed the filters before ranking.",
+          "title": "Matched",
+          "type": "integer"
+        },
+        "dropped_low_relevance": {
+          "default": 0,
+          "title": "Dropped Low Relevance",
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/RagResult"
+          },
+          "title": "Results",
+          "type": "array"
+        },
+        "index": {
+          "additionalProperties": true,
+          "description": "Embedding model, build time and size of the index searched.",
+          "title": "Index",
+          "type": "object"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "required": [
+        "query",
+        "sort",
+        "matched",
+        "results"
+      ],
+      "title": "RagSearchOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "web.search",
+    "description": "Live web search through the Serper API. mode='shopping' returns current product listings with prices; mode='web' returns regular web results. Results are limited to allowlisted retail sites, cached for a few minutes, and rate-limited. Every result has a source URL.",
+    "inputSchema": {
+      "properties": {
+        "query": {
+          "description": "Search words; include brand and product name to match a catalog item.",
+          "title": "Query",
+          "type": "string"
+        },
+        "mode": {
+          "default": "shopping",
+          "description": "'shopping' for prices, 'web' for general info.",
+          "enum": [
+            "shopping",
+            "web"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "num": {
+          "default": 5,
+          "description": "Number of results.",
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Num",
+          "type": "integer"
+        },
+        "restrict_domains": {
+          "default": true,
+          "description": "Keep only allowlisted retail sites (WEB_ALLOWED_DOMAINS).",
+          "title": "Restrict Domains",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "web_searchArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "WebResult": {
+          "properties": {
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "url": {
+              "description": "Source URL; cite it.",
+              "title": "Url",
+              "type": "string"
+            },
+            "snippet": {
+              "title": "Snippet",
+              "type": "string"
+            },
+            "price": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Price"
+            },
+            "price_text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Price Text"
+            },
+            "availability": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "'in_stock' / 'out_of_stock' inferred from listing text, or null if unknown.",
+              "title": "Availability"
+            },
+            "rating": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Rating"
+            },
+            "rating_count": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Rating Count"
+            },
+            "source": {
+              "description": "Seller or site name.",
+              "title": "Source",
+              "type": "string"
+            },
+            "position": {
+              "title": "Position",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "snippet",
+            "source",
+            "position"
+          ],
+          "title": "WebResult",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "mode": {
+          "title": "Mode",
+          "type": "string"
+        },
+        "provider": {
+          "default": "serper",
+          "title": "Provider",
+          "type": "string"
+        },
+        "cached": {
+          "default": false,
+          "title": "Cached",
+          "type": "boolean"
+        },
+        "fetched_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the live data was fetched (UTC). Quote it with live prices.",
+          "title": "Fetched At"
+        },
+        "filtered_out": {
+          "default": 0,
+          "description": "Results dropped because their site is not on the allowlist.",
+          "title": "Filtered Out",
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/WebResult"
+          },
+          "title": "Results",
+          "type": "array"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "retry_after_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retry After S"
+        }
+      },
+      "required": [
+        "query",
+        "mode"
+      ],
+      "title": "WebSearchOutput",
+      "type": "object"
+    }
+  }
+]
