@@ -1,6 +1,6 @@
 # Voice Shopping Agent
 
-A voice-to-voice, multi-agent assistant for toy and game discovery. You speak a request ("a STEM building kit for an 8-year-old under $30"), and it plans a search over a private Amazon catalog and the live web, then answers with grounded, cited picks, both spoken and on screen.
+A voice-to-voice, multi-agent assistant for household-cleaning product discovery. You speak a request ("an eco-friendly stainless-steel cleaner under $15"), and it plans a search over a private Amazon catalog and the live web, then answers with grounded, cited picks, both spoken and on screen.
 
 **Pipeline:** Voice → ASR → Router → Planner → Retriever (RAG + MCP tools) → Answerer/Critic → TTS, evaluated end to end with ProofAgent.
 
@@ -8,7 +8,7 @@ A voice-to-voice, multi-agent assistant for toy and game discovery. You speak a 
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Data ingestion → `products.parquet` (Toys & Games, 6,658 products) | ✅ pipeline + executed notebook |
+| 1 | Data ingestion → `products.parquet` + `reviews.parquet` (Amazon Reviews 2023, household cleaning) | 🔄 pipeline + tests done; run on the real files |
 | 2 | Embeddings index + MCP server (`rag.search`, `web.search`) | ⏳ |
 | 3 | LangGraph agents | ⏳ |
 | 4 | Voice (Whisper, TTS) + Streamlit UI | ⏳ |
@@ -23,22 +23,57 @@ pip install -r requirements.txt        # Phase 1 only needs: pandas pyarrow jupy
 cp .env.example .env                   # fill in keys as phases need them
 ```
 
-## Phase 1: build the catalog
+## Phase 1: build the catalog (Amazon Reviews 2023)
 
-1. Download the **Amazon Product Dataset 2020** CSV from Kaggle (PromptCloud, ~10k rows) into `data/raw/`.
-2. Build the catalog with either option:
+The catalog is the household-cleaning slice of the **Health & Household** category of [Amazon Reviews 2023](https://amazon-reviews-2023.github.io) (McAuley Lab). Unlike the 2020 Kaggle file, it has Amazon ratings and rating counts, customer reviews, a store/brand field and a `details` dict.
+
+1. From the dataset site, download both Health_and_Household files into `data/raw/`, leaving them gzipped:
+   - `meta_Health_and_Household.jsonl.gz` (product metadata, ~797K items)
+   - `Health_and_Household.jsonl.gz` (reviews, ~25.6M ratings; large)
+2. Check the slice:
    ```bash
-   python scripts/build_data.py                 # scripted
-   jupyter notebook notebooks/01_ingest.ipynb   # same steps, with profiling and charts
+   python scripts/build_data_2023.py --profile
    ```
-3. The build writes the following to `data/processed/`:
-   - `products.parquet`: the Toys & Games slice (6,658 products) that gets indexed
-   - `products_all.parquet`: every product, normalized
-   - `ingest_report.json`: row counts, field coverage and warnings
+   This prints product counts per category path and how many match the slice pattern (default `Household Cleaning`).
+3. Build:
+   ```bash
+   python scripts/build_data_2023.py                         # all matching products
+   python scripts/build_data_2023.py --min-ratings 20        # optional quality cut
+   python scripts/build_data_2023.py --max-products 5000     # optional size cap
+   ```
+   Both files are streamed, never loaded whole. The review pass reads every line but only parses lines for products in the slice.
+4. The build writes the following to `data/processed/`:
+   - `products.parquet`: the slice, with ratings, brand, tags and `embed_text` (which includes review snippets)
+   - `reviews.parquet`: the top 5 reviews per product, by helpful votes, verified purchase and length
+   - `ingest_report.json`: counts, field coverage and warnings
 
-Run the tests with `PYTHONPATH=src pytest -q`.
+Run the tests with `PYTHONPATH=src pytest -q`. They use small gzipped fixtures in `tests/fixtures/`.
 
-### Why Toys & Games, not Household Cleaning
+### Product schema (`products.parquet`)
+
+| Column | Notes |
+|---|---|
+| `id`, `sku` | `parent_asin` |
+| `doc_id` | `amz2023-<parent_asin>`: the citation key used everywhere downstream |
+| `title`, `brand`, `brand_source`, `store` | Brand from `details.Brand`, else `store` (`brand_source` says which) |
+| `category`, `category_path` | Leaf category and the full path |
+| `price`, `size_oz`, `price_per_oz` | Crawl-time price (often missing; live price comes from `web.search`); size from `details` or the title |
+| `rating`, `rating_count`, `rating_source` | `amazon` = the product page's average rating; `review_mean` = mean of review stars, used only when the page rating is missing |
+| `reviews_kept` | Reviews stored in `reviews.parquet` for this product |
+| `features`, `description`, `details` | Bullets, description text, the raw `details` dict as JSON |
+| `ingredients`, `ingredients_source` | `details` (Ingredients / Active Ingredients) or `mined` from text |
+| `attributes`, `hazards` | Cleaning tags (`plant_based`, `ammonia_free`, …) and hazard tags (`contains_bleach`, `contains_ammonia`, …) for the safety guardrail |
+| `url`, `image_url`, `embed_text` | Product link, image, and the text that gets embedded (title, brand, category, features, description, ingredients, tags, top review snippets) |
+
+### Review schema (`reviews.parquet`)
+
+`review_id`, `product_id`, `doc_id`, `stars`, `title`, `snippet` (≤300 chars), `helpful_vote`, `verified_purchase`, `timestamp`.
+
+### Earlier dataset (fallback)
+
+Phase 1 started on the 2020 Kaggle PromptCloud file (`scripts/build_data.py`, `notebooks/01_ingest.ipynb`). It has no ratings, reviews or brands, and almost no cleaning products, so the project used its Toys & Games slice. After the instructor allowed other datasets, the project moved to Amazon Reviews 2023. The 2020 pipeline stays as a fallback.
+
+#### Why the 2020 file used Toys & Games
 
 The brief suggests Household Cleaning as an example slice, but this 10k sample has almost no cleaning products. Health & Household has 23 products, and a cleaning filter's ~10 hits are laundry hampers and drinking straws. Toys & Games has 6,662 products (two-thirds of the file), with good price, ASIN and recommended-age coverage. The cleaning configuration is kept as `SliceConfig.household_cleaning()` for reference.
 
@@ -52,7 +87,7 @@ The brief suggests Household Cleaning as an example slice, but this 10k sample h
 | Baby Products | 214 |
 | Health & Household | 23 |
 
-### Catalog schema (`products.parquet`)
+#### 2020 catalog schema (toys)
 
 | Column | Notes | Toys coverage |
 |---|---|---|
@@ -73,7 +108,7 @@ The brief suggests Household Cleaning as an example slice, but this 10k sample h
 | `url`, `image_url` | Product page and image links | 100% |
 | `embed_text` | Title, brand, category, features, age, pieces, players, materials and tags: the text that gets embedded | 100% |
 
-### Known data limitations
+#### 2020 data limitations
 
 - 13 of the 28 raw columns are empty, including brand, ingredients, description and list price.
 - There are no star ratings and no reviews, so `reviews.parquet` is skipped (it's optional in the brief). Ranking uses constraint fit and price. Live ratings can come from `web.search` and must be labelled as live.
@@ -88,8 +123,8 @@ The agent's prompts must not claim more than the catalog actually holds.
 ```
 data/raw/            raw Kaggle CSV (gitignored)
 data/processed/      parquet outputs (gitignored, rebuilt by scripts)
-notebooks/           01_ingest.ipynb
-scripts/             build_data.py (later: build_index.py, run_mcp.py)
+notebooks/           01_ingest.ipynb (2020 fallback)
+scripts/             build_data_2023.py, build_data.py (2020 fallback); later build_index.py, run_mcp.py
 src/voiceshop/       package: data/, later rag/, mcp/, agents/, voice/, ui/
 prompts/             prompt disclosure, one file per LangGraph node
 tests/               pytest + synthetic fixture
