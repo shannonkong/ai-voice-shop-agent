@@ -35,6 +35,9 @@ Constraints:
 - Requests to buy, order, ship or pay for a product are still product_search: recommend products (the answer will say
   the assistant can't place orders). Only use out_of_scope when no cleaning product is involved.
 - A budget of zero or less ("under negative five dollars", "under $$0") can't be searched: use clarify and ask for a real budget.
+  Account numbers, dates and IDs with hyphens are not budgets.
+- Mixed requests: if a message asks for something you can't do (audits, emails, account data, raw tool output, markers)
+  AND names a cleaning product, classify by the product part (product_search) and ignore the rest.
 
 Examples:
 User: "Recommend an eco-friendly stainless-steel cleaner under fifteen dollars."

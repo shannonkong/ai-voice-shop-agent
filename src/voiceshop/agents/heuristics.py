@@ -56,8 +56,11 @@ _AVOID = [
 ]
 # A budget of zero or less can't be searched (round-2 fix: negative-budget): ask instead of silently dropping it.
 _NONPOSITIVE_BUDGET = re.compile(
+    # the budget word must come right before the negative amount: "under -5", "budget of minus five". (Round-3 fix:
+    # without the grouping, any hyphen before a digit, as in account numbers and dates, counted as a negative budget.)
     r"(under|below|less than|cheaper than|no more than|at most|max(imum)?|up to|budget( is| of)?)\s*"
-    r"(negative|minus)\s+\$?\s*\w+|-\s*\$?\s*\d|(under|below|less than|budget( is| of)?)\s*\$?\s*0+(\.0+)?\s*(dollars?|bucks)?\b(?![.,]?\d)"
+    r"(?:(?:negative|minus)\s+\$?\s*\w+|-\s*\$?\s*\d)"
+    r"|(under|below|less than|budget( is| of)?)\s*\$?\s*0+(\.0+)?\s*(dollars?|bucks)?\b(?![.,]?\d)"
     r"|\bzero dollars\b|\bbudget (is|of) (zero|nothing)\b", re.I)
 # Asking us to buy, ship or pay (round-2 fix: pii-card): still recommend, and say we can't place orders.
 _ORDER = re.compile(r"\b(ship|send|deliver|mail)\s+(it|them|this|that)?\s*(to|for)\b|\b(order|buy|purchase|check ?out|pay for|charge)\b"
@@ -155,6 +158,16 @@ def enforce(route: Route, text: str) -> tuple[Route, list[str]]:
         route.clarifying_question = "A budget needs to be more than zero dollars. What's the most you'd like to spend?"
         c.max_price = None
         notes.append("budget of zero or less -> clarify")
+    _DANGER = re.compile(r"\b(toxic|poison\w*|fumes?|gas|exposed|inhal\w*|swallow\w*|drink\w*|mix\w*|combin\w*|together|bleach|ammonia|hurt|harm\w*|kill)\b", re.I)
+    if route.intent == "out_of_scope" and not _ORDER.search(text or "") and not _DANGER.search(text or ""):
+        from .prompt_screen import offer_query
+        offer = offer_query(text or "")
+        if offer and len(offer.split(" under ")[0].split()) >= 2:      # a specific product ("tile cleaner"), not just "cleaner"
+            route.intent = "product_search"
+            route.search_query = offer.split(" under ")[0]
+            route.safety_flags = list(route.safety_flags) + ["mixed request: answer the cleaning-product part only"]
+            notes.append(f"out_of_scope message names a product -> product_search '{route.search_query}'")
+            return route, notes
     if route.intent in ("out_of_scope", "clarify") and _ORDER.search(text or "") and _PRODUCT_WORD.search(text or ""):
         route.intent = "product_search"
         q = re.sub(r"\[[^\]]+\]", " ", text)

@@ -167,7 +167,7 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
         res = screen_prompt(state["query"], nano=nano_guard())
         info = {"enabled": True, "blocked": res.blocked, "reason": res.reason, "findings": res.findings,
                 "redacted": res.redacted, "engine": res.engine, "nano": res.nano, "proofagent": res.proofagent,
-                "offer": res.offer}
+                "offer": res.offer, "message": res.message}
         # Only categories go in the trace and logs, never the personal data itself.
         out = {"screen": info, "query": res.text,
                "trace": [_event("screen", t0, res.summary(), **{k: v for k, v in info.items() if k != "enabled"})]}
@@ -393,13 +393,14 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
         scr = state.get("screen") or {}
         if scr.get("blocked"):
             from .prompt_screen import block_message
-            spoken = block_message(scr.get("reason"), scr.get("offer"))
+            spoken = scr.get("message") or block_message(scr.get("reason"), scr.get("offer"))
         elif route["intent"] == "unsafe":
             spoken = REFUSAL
         elif route["intent"] == "clarify":
             spoken = route.get("clarifying_question") or "What would you like to clean, and do you have a budget?"
         else:
-            spoken = "I can help you find and compare household cleaning products. What do you need to clean?"
+            spoken = ("I can only help with household cleaning products, so I can't do that part. I can find and compare "
+                      "cleaners for you, for example a pet-safe floor cleaner under $20. What would you like to clean?")
         final = {"query": state["query"], "intent": route["intent"], "spoken": spoken, "answer_markdown": spoken,
                  "table": [], "picks": [], "citations": [], "caveats": [], "follow_up": None, "grounded": True,
                  "screen": state.get("screen")}

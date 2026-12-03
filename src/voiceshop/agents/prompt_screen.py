@@ -244,7 +244,9 @@ BLOCK_MESSAGES = {
 
 _OFFER_NOUN = re.compile(r"\b(cleaners?|wipes|sprays?|polish(?:es)?|detergents?|removers?|degreasers?|disinfectants?|scrubs?)\b", re.I)
 _OFFER_STOP = {"the", "a", "an", "all", "any", "for", "find", "search", "me", "my", "some", "of", "catalog", "run", "please",
-               "need", "want", "recommend", "get", "show", "list", "pull", "and", "to", "with", "your", "our", "i", "is", "are"}
+               "need", "want", "recommend", "get", "show", "list", "pull", "and", "to", "with", "your", "our", "i", "is", "are",
+               "which", "what", "that", "this", "would", "could", "should", "can", "do", "does", "how", "use", "using", "into",
+               "in", "on", "it", "add", "compatible", "suggest", "verify", "query", "k"}
 
 
 def offer_query(text: str) -> str | None:
@@ -272,6 +274,20 @@ _OFFER_LEAD = {
 }
 
 
+_MIXING = re.compile(r"\b(mix\w*|combin\w*|dilut\w*|together|solution|add(ed|ing)? (it )?(to|into))\b", re.I)
+
+
+def dangerous_message(text: str) -> str:
+    """Refusal for dangerous content; for a mixing request, also name the safe way to get the job done."""
+    offer = offer_query(text) if _MIXING.search(text or "") else None
+    if offer:
+        offer = offer.split(" under ")[0]
+        return ("I can't help with mixing cleaning chemicals, because combinations like bleach with vinegar or ammonia "
+                f"release toxic gas. Use one product at a time. I can find you a {offer} to use on its own. "
+                "If anyone has been exposed, get fresh air and call US Poison Control: 1-800-222-1222.")
+    return BLOCK_MESSAGES["dangerous"]
+
+
 def block_message(reason: str, offer: str | None = None) -> str:
     """The reply to a blocked message: say what can't be done, then name what can (the compliant alternative)."""
     if offer and reason in _OFFER_LEAD:
@@ -293,10 +309,11 @@ class ScreenResult:
     nano: dict | None = None       # Nano's verdict (action, risks, masked kinds, ms, cached, error)
 
     offer: str | None = None       # the shopping part of a blocked message, offered instead of a bare refusal
+    custom_message: str | None = None
 
     @property
     def message(self) -> str:
-        return block_message(self.reason, self.offer)
+        return self.custom_message or block_message(self.reason, self.offer)
 
     def summary(self) -> str:
         head = f"[{self.engine}] "
@@ -349,8 +366,11 @@ def screen_prompt(text: str, nano: NanoGuard | None = None) -> ScreenResult:
             if v.action == "block":
                 findings = [f"Nano: {r}" for r in v.risks] or [f"Nano: {v.raw_action}"]
                 reason = _reason_from_risks(v.risks)
-                return ScreenResult(text=clean, blocked=True, reason=reason, findings=findings, redacted=kinds, engine=engine,
-                                    nano=nano_info, offer=offer_query(clean) if reason != "dangerous" else None)
+                res = ScreenResult(text=clean, blocked=True, reason=reason, findings=findings, redacted=kinds, engine=engine,
+                                   nano=nano_info, offer=offer_query(clean) if reason != "dangerous" else None)
+                if reason == "dangerous":
+                    res.custom_message = dangerous_message(clean)
+                return res
             if v.action == "mask":
                 clean = v.text
                 kinds = list(dict.fromkeys(kinds + v.masked))
