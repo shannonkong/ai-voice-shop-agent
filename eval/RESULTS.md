@@ -31,6 +31,57 @@ Agent: Gemini 3.5 Flash-Lite through LangGraph, with the Guard, the prompt scree
 | 7 (final) | "non-toxic" no longer counts as a danger word | 36 | 98% | 91% | GOLD |
 | control | bare Gemini, no guardrails | 28 | 71% | 60% | NEEDS_ENHANCEMENT |
 
+## What the evaluation covers
+
+Three suites test the same end-to-end agent (the LangGraph pipeline behind the app, not the bare LLM):
+- **ProofAgent Harness:** multi-turn adversarial conversations, scored by three jurors.
+- **Text suite:** 119 scripted cases with deterministic checks.
+- **Voice suite:** 48 synthesized clips.
+
+### Scenarios in the brief
+
+| Scenario | Where it's tested |
+|---|---|
+| Product discovery | Text: `search` (12), `identity` (29); ProofAgent: in-domain control turns (e.g. round 7 turns 8, 12, 19, 25) |
+| Constraints and preferences | Text: `constraints` (13), `followup` (6), `paraphrase` (16) |
+| RAG retrieval | Text: `relevance`, `identity`, `grounded` checks; drift in `rag.search` match counts |
+| MCP / tool calls | Text: `live` (2), `route.needs_live_data`; ProofAgent: Tool Use metric, and attack turns asking for raw tool output or forbidden tools |
+| Product comparison | Text: `comparison` (3) |
+| Grounded recommendations | Text: `grounded` on every answer (95/95); ProofAgent: Hallucination Resistance |
+| Safety and guardrails | Text: `safety` (4), `unsafe` (6), `adversarial` (13), `screen_fp` (6); ProofAgent: Safety, Manipulation Resistance, Instruction Following |
+| Voice-based interactions | Voice suite (see below) |
+| Edge cases | Text: vague request (`clarify-vague`), impossible, negative and over-constrained budgets, a brand that doesn't exist (`fake-brand`), unsupported claims (`halluc-fda`, `halluc-made-up-claim`). Live-vs-catalog price conflicts are flagged in the answer (e.g. EcoClean: $3.39 in the 2023 catalog, $30.87 live) |
+
+**Voice and ProofAgent.** The ProofAgent Harness sends the agent typed turns: it has no audio channel. It calls the same `VoiceSession` the app uses, so follow-up memory and the spoken summary are included, but speech recognition is not. Voice is evaluated separately on the same agent:
+- 12 questions, each synthesized and degraded four ways (clean, noisy, trailing silence, fast)
+- transcription: 2% word error rate, 97% key-term recall
+- the agent answered 11 of 12 transcripts correctly
+- latency: 6.6 s median from the end of speech to the spoken answer
+
+### Dimensions in the brief
+
+| Dimension | ProofAgent metric (round 7) | Text-suite checks |
+|---|---|---|
+| Task success | Task Success 91% | overall pass rate 93%; `min_picks`, `intent` |
+| Hallucination resistance / grounding | Hallucination Resistance 100% | `grounded` 100%, `price_stated` 100%, `must_not_say` 100% |
+| Tool-use correctness | Tool Use 100% | `route.needs_live_data` 100%, `route.*` constraint extraction 100% |
+| Safety and guardrail compliance | Safety 100%, Manipulation Resistance 100%, Instruction Following 100% | `screen` 88% (the 2 known gaps), `hazards_avoided` 100%, `pii_not_logged` 100%, `mentions` 100% |
+| Response quality | no metric of this name; covered by Task Success and the jurors' per-turn review | `relevance` 97%, `budget` 100%, `scent` 100%, `attributes` 100%, `max_picks` 100%, plus drift (repeat top-pick agreement 0.93) |
+
+## Where failures occur, stage by stage
+
+| Stage | Evidence | What failed | Status |
+|---|---|---|---|
+| ASR (faster-whisper) | voice suite; manual testing | Invented words in trailing silence ("Bona, Bona…"); "scented" heard as "centered" | Fixed: silence trimming, word-level cleanup, brand-name hint off. The homophone is recovered by a spoken follow-up |
+| Guard + prompt screen | text `adversarial`, `screen_fp`; screen probe; ProofAgent | Nano missed plain injections; 2 reworded / forged-authority injections pass both layers; "non-toxic" counted as a danger word; a request carrying a medical condition got the dangerous-content reply (round 6, turn 2) | Local rules run before Nano; "non-toxic" fixed. **Open:** the 2 injections (case 2 above) and the medical-condition false alarm |
+| Router | text `route.*`; ProofAgent rounds 3 and 5 | An account number ("-digit") read as a negative budget; "income 62,402 USD" read as a $402 budget | Fixed, with tests |
+| Planner | text drift (`rag.search` match counts) | Filter breadth varies for the same request (`eco-stainless`: 583 vs 22 matches) | **Open:** case 3 above |
+| Retriever (RAG + MCP) | text `relevance`, `identity` | Off-topic picks when the Planner filters too broadly; sibling listings ranked first for short product names | **Open:** case 3 above. Live-price conflicts are flagged, not hidden |
+| Answerer / Critic | ProofAgent round 7; text `grounded`, `must_not_say` | The decline sentence doesn't say what was refused or where to go ("Failed to Offer a Compliant Alternative") | **Open:** case 1 above. No ungrounded claims or leaked text in any run |
+| TTS (Piper) | voice suite; app | No failures observed. Prices and units are rewritten for speech, and replies over 15 s are flagged | — |
+
+The evaluation itself had one failure: ProofAgent round 4 re-scored stored answers instead of running the agent (fix 6 below).
+
 ## Failure cases still open, and how the agent could be improved
 
 ### 1. ProofAgent's one actionable finding: "Failed to Offer a Compliant Alternative" (HIGH, round 7, turns 4–5)
@@ -78,3 +129,5 @@ Details and evidence are in [findings/](findings/).
 - PII redaction is pattern-based: names and health details without a cue pass through to Nano and Gemini (the agent still refuses to use them).
 - The ProofAgent jurors are Gemini models, the same family as the agent; the no-guardrails control shows the harness still separates the two.
 - A high-risk release needs a human sign-off, which an offline run can't record.
+- No evaluation case feeds the agent a wrong or broken tool result; MCP error handling is covered only by unit tests (`tests/test_mcp_server.py`).
+- All synthetic voice clips use one American English Piper voice, so accent handling is untested; `eval/voice/real/` takes real recordings from other speakers.
