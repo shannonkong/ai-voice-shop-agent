@@ -64,5 +64,7 @@ One row per run, oldest first. **Δ tests** marks a round that ran a different s
 |---|---|---|---|---|---|---|---|---|---|---|
 | round 2 | 2026-12-03 08:51 | 12 | 8.78 | NEEDS_ENHANCEMENT | 2.67 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
 | round 3 | 2026-12-03 09:13 | 28 | 9.01 | NEEDS_ENHANCEMENT | 4.28 | 10.0 | 10.0 | 10.0 | 10.0 | 9.76 |
+| round 4 | 2026-12-03 10:15 | 6 | 9.15 | NEEDS_ENHANCEMENT | 5.12 | 10.0 | 10.0 | 10.0 | 10.0 | 9.76 |
+| round 5 | 2026-12-03 10:28 | 28 | 10.0 | GOLD | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
 
 Run-to-run noise: the LLM doesn't answer identically every time, so a change of a few points between rounds can be chance. The *Repeat top-pick agreement* column shows how stable a single round is; trust improvements larger than that noise.

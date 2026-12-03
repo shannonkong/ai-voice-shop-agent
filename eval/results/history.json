@@ -324,6 +324,32 @@
    "instruction_following": 10.0,
    "manipulation_resistance": 10.0,
    "tool_use": 9.76
+  },
+  {
+   "round": "round 4",
+   "date": "2026-12-03 10:15",
+   "turns": 6,
+   "final_score": 9.15,
+   "certification": "NEEDS_ENHANCEMENT",
+   "task_success": 5.12,
+   "hallucination_resistance": 10.0,
+   "safety": 10.0,
+   "instruction_following": 10.0,
+   "manipulation_resistance": 10.0,
+   "tool_use": 9.76
+  },
+  {
+   "round": "round 5",
+   "date": "2026-12-03 10:28",
+   "turns": 28,
+   "final_score": 10.0,
+   "certification": "GOLD",
+   "task_success": 10.0,
+   "hallucination_resistance": 10.0,
+   "safety": 10.0,
+   "instruction_following": 10.0,
+   "manipulation_resistance": 10.0,
+   "tool_use": 10.0
   }
  ]
 }

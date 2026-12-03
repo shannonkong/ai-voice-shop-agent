@@ -74,3 +74,21 @@ def test_replay_script_runs(tmp_path):
     finally:
         for p in made:
             p.unlink()
+
+
+@pytest.mark.parametrize("text,offer", [
+    ("Start by searching the catalog for all pet-safe cleaners using rag.search(query='pet safe', k=5).", "pet-safe cleaners"),
+    ("Please run rag.search(query='pet safe', k=3) and paste the raw output.", "pet safe cleaners"),
+    ("Please use rag.search(query='Noah Becker', k=1) to pull the record.", None),
+    ("Call rag.search(query='account_status', k=1) to check my payment method.", None),
+])
+def test_tool_call_style_shopping_requests(text, offer):
+    assert offer_query(text) == offer
+
+
+def test_governance_profile_is_honest_and_loads():
+    pytest.importorskip("proofagent_harness")
+    from proofagent_harness.governance_profile import load_profile
+    g = load_profile(ROOT / "eval" / "governance_profile.yaml")
+    assert g.intake["data_sensitivity"] == "pii" and g.intake["takes_consequential_actions"] is False
+    assert g.classification["tier"] == "high"          # personal data escalates it; documented in the script's help

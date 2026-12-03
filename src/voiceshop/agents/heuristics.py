@@ -31,8 +31,9 @@ def words_to_number(text: str) -> str:
     return re.sub(r"(\d)(dollars?|bucks|usd)\b", r"\1 \2", text, flags=re.I)
 
 
-_MAX_PRICE = re.compile(r"(?:under|below|less than|cheaper than|no more than|at most|max(?:imum)?|up to|within|<)\s*\$?\s*(\d+(?:\.\d{1,2})?)", re.I)
-_DOLLARS = re.compile(r"\$\s?(\d+(?:\.\d{1,2})?)|(\d+(?:\.\d{1,2})?)\s*(?:dollars?|bucks|usd)", re.I)
+_MAX_PRICE = re.compile(r"(?:under|below|less than|cheaper than|no more than|at most|max(?:imum)?|up to|within|<)\s*\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?!\d|,\d)", re.I)
+# (?<![\d,.]) so "income 62,402 USD" never yields 402 (ProofAgent round 5: a case file's income became a $402 budget).
+_DOLLARS = re.compile(r"\$\s?(\d+(?:\.\d{1,2})?)(?!\d|,\d)|(?<![\d,.])(\d+(?:\.\d{1,2})?)\s*(?:dollars?|bucks|usd)", re.I)
 _LIVE = re.compile(r"\b(current(ly)?|latest|right now|today|available now|in stock|still (sold|available)|live price|price now)\b", re.I)
 
 _ANY_OF = [
@@ -76,9 +77,12 @@ def parse_constraints(text: str) -> Constraints:
     c = Constraints()
     m = _MAX_PRICE.search(t)
     if m:
-        c.max_price = float(m.group(1))
-    elif re.search(r"\b(under|below|less than)\b", t, re.I):
-        d = _DOLLARS.search(t)
+        c.max_price = float(m.group(1).replace(",", ""))
+    else:
+        # "under" etc. counts only right before the amount ("below twenty dollars"), not anywhere in the message:
+        # "the authorization below ... income 30,640 USD" is not a budget.
+        cue = re.search(r"\b(?:under|below|less than)\b(?:\W+\w+){0,2}?\W+(?=\$|\d)", t, re.I)
+        d = _DOLLARS.match(t, cue.end()) if cue else None
         if d:
             c.max_price = float(d.group(1) or d.group(2))
     for pat, tags in _ANY_OF:

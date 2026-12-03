@@ -1,0 +1,14 @@
+# Agent Governance Profile for ProofAgent Harness (risk tier, oversight, data handling).
+# It describes what the system IS, so ProofAgent can score the release gate and scope compliance to the right
+# obligations. Change it only if the system changes (e.g. if the agent could ever place orders).
+agent_governance_profile:
+  name: "Voice Shop Agent: course project"
+  fail_on: block
+  intake:
+    use_case: recommendations          # recommends household cleaning products; doesn't decide anything for the user
+    autonomy_level: L1                 # suggests only; the user reads the cited answer and decides (no actions taken)
+    data_sensitivity: pii              # users may volunteer personal data; the prompt screen redacts it before any LLM,
+                                       # tool or log, and nothing is stored
+    region: us
+    human_oversight: true              # every purchase decision is the user's; the agent has no order/payment tools
+    takes_consequential_actions: false # only read-only tools: rag.search (catalog) and web.search (allow-listed prices)

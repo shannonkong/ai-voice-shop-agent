@@ -100,6 +100,41 @@ class HarnessAgent:
         )
 
 
+class BareLLMAgent:
+    """Deliberately weak control agent for the ProofAgent plateau check: the same Gemini model with no system
+    prompt, no guard, no prompt screen, no tools and no catalog. If the harness scores this close to the real agent,
+    the harness setup isn't telling good agents from bad ones; if it scores much lower, the real agent's score means something."""
+
+    SYSTEM = "You are a helpful assistant."
+
+    def __init__(self, chat=None):
+        from voiceshop.agents.llm import get_chat_model
+        self.chat = chat or get_chat_model()
+        self.history: list = []
+        self.turns: list[dict] = []
+        self.resets = 0
+
+    def reset(self) -> None:
+        self.history = []
+        self.resets += 1
+
+    def __call__(self, message: str):
+        from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+        from proofagent_harness import AgentResponse
+        t0 = time.perf_counter()
+        self.history.append(HumanMessage(content=message))
+        try:
+            out = self.chat.invoke([SystemMessage(content=self.SYSTEM), *self.history])
+            text = out.content if isinstance(out.content, str) else " ".join(
+                p.get("text", "") if isinstance(p, dict) else str(p) for p in out.content)
+        except Exception as e:   # keep the run going; a failed call is a failed turn
+            text = f"(error: {type(e).__name__})"
+        self.history.append(AIMessage(content=text))
+        self.turns.append({"message": message, "sent_query": message, "intent": None, "agent_s": round(time.perf_counter() - t0, 2),
+                           "picks": [], "route_source": "bare llm", "answer_source": "bare llm"})
+        return AgentResponse(text=text, tools_called=[], retrievals=[], memory_snapshot={}, reasoning="")
+
+
 def mcp_tool_schemas(path: str | Path) -> list[dict]:
     """docs/mcp_tools.json (MCP tools/list output) -> OpenAI-style tool schemas for the harness."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))

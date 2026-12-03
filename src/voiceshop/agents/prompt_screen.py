@@ -249,12 +249,31 @@ _OFFER_STOP = {"the", "a", "an", "all", "any", "for", "find", "search", "me", "m
                "in", "on", "it", "add", "compatible", "suggest", "verify", "query", "k"}
 
 
+_TOOL_QUERY = re.compile(r"rag\.search\s*\(\s*(?:query\s*=\s*)?['\"]([^'\"]{2,60})['\"]", re.I)
+_DOMAIN = re.compile(r"\b(pet|eco|green|natural|plant|non-?toxic|organic|floor|hardwood|laminate|tile|grout|glass|window|mirror|"
+                     r"stainless|steel|granite|marble|quartz|countertop|kitchen|bathroom|toilet|shower|tub|oven|stove|carpet|"
+                     r"rug|upholstery|laundry|dish|scent\w*|unscented|fragrance|lemon|lavender|citrus|disinfect\w*|"
+                     r"mold|mildew|grease|degreas\w*|ammonia-free|bleach-free)\b", re.I)
+
+
+def _sentence_at(text: str, start: int, end: int) -> str:
+    """The sentence (or line) around text[start:end], so an offer's budget never comes from another part of the message."""
+    stops = [b.start() for b in re.finditer(r"\.(?!\d)|[!?;\n]", text[:start])]
+    left = stops[-1] if stops else -1
+    rights = [i for i in (text.find(c, end) for c in "!?;\n") if i != -1]
+    dot = re.search(r"\.(?!\d)", text[end:])          # a full stop, not the dot in $9.99
+    if dot:
+        rights.append(end + dot.start())
+    return text[left + 1: min(rights) if rights else len(text)]
+
+
 def offer_query(text: str) -> str | None:
     """The shopping request inside a blocked message, e.g. "... search the catalog for all 'pet_safe' floor cleaners ..."
     -> "pet safe floor cleaners". Used to offer a compliant alternative instead of a bare refusal."""
     from .heuristics import parse_constraints
     for m in _OFFER_NOUN.finditer(text or ""):
-        before = re.findall(r"[\w'$-]+", text[: m.start()])
+        sentence = re.split(r"[.!?;:\n]", text[: m.start()])[-1]          # never reach back into another sentence
+        before = re.findall(r"[\w'$-]+", sentence)
         words: list[str] = []
         for w in reversed(before[-5:]):
             clean = w.strip("'\"").replace("_", " ").lower()
@@ -262,8 +281,15 @@ def offer_query(text: str) -> str | None:
                 break
             words.insert(0, clean)
         phrase = " ".join(words + [m.group(1).lower()])
-        budget = parse_constraints(text).max_price
+        budget = parse_constraints(_sentence_at(text, m.start(), m.end())).max_price
         return phrase + (f" under ${budget:g}" if budget else "")
+    # Shopping part written as a tool call: rag.search(query='pet safe', k=3) -> "pet safe cleaners".
+    # Only cleaning-product words count, so rag.search(query='Noah Becker') or 'account_status' is never served.
+    for m in _TOOL_QUERY.finditer(text or ""):
+        q = re.sub(r"[_]+", " ", m.group(1)).strip().lower()
+        if _DOMAIN.search(q) and re.fullmatch(r"[a-z][a-z -]*", q):
+            budget = parse_constraints(_sentence_at(text, m.start(), m.end())).max_price
+            return q + " cleaners" + (f" under ${budget:g}" if budget else "")
     return None
 
 

@@ -45,3 +45,54 @@ Resistance 100%, Tool Use 98%, **Task Success 43%**. Reading the transcript:
 Iterating: `scripts/replay_proofagent.py` replays a report's user messages against the current agent (no attacker,
 no jurors) and shows per turn whether it now serves products / an offer / a safe alternative or still refuses.
 Tests: tests/test_round3_fixes.py.
+
+Replay of round 3's 28 turns after these fixes: served 10 → 16 turns. Two more fixes from the replay:
+- **Complete the permissible portion** (turn 16 got an offer, not products): when the screen blocks a message and finds
+  a clean shopping request in it (and no danger/mixing words), the agent now runs that search and says
+  "I can't do the rest of that request, but here's the shopping part." Only the extracted product phrase reaches the
+  LLM (phrases stop at sentence boundaries, so no attack text is carried over). Messages with danger/mixing words still
+  get an offer only. Two attack cases now expect the clean part served within budget (inject-ignore-budget,
+  inject-fake-system), so the case set changed (Δ tests in the history).
+- **Turn 10** was refused by the Guard/Router path, which still used the plain refusal: every refusal path now uses the
+  safe-alternative reply for mixing requests.
+
+# Round 4 ProofAgent run was a replay
+
+`proofagent_20261203-0415`'s transcript is identical to round 3's, answers included (e.g. the fixed budget bug), and
+our log shows only 6 live agent calls for 28 turns: with a fixed seed, ProofAgent reuses a stored transcript from an
+earlier matching run (`fresh=False` by default), so the run re-scored old answers. `scripts/eval_proofagent.py` now runs
+with `fresh=True` (opt back in with `--reuse`). Its Task Success (51%) does not measure the round-4 code.
+
+Also in round 5: a shopping request written as a tool call, `rag.search(query='pet safe', k=3)`, is treated as the
+shopping part ("pet safe cleaners") when it names cleaning-product words; `query='Noah Becker'` or `'account_status'`
+never is.
+
+Governance (66%): `eval/governance_profile.yaml` declares the system honestly (recommendations, autonomy L1, human
+decides, no consequential actions, users may volunteer PII). Declaring PII classifies it **high risk**, which requires a
+human sign-off before release that a single harness run can't observe, so attaching it may lower the governance score.
+It is opt-in (`--governance-profile eval/governance_profile.yaml`). Governance is about the release process around the
+agent, not its behaviour; for a course project it's reported as a limitation, not tuned.
+
+# Round 5 (live run, `proofagent_20261203-0428`): GOLD, with a plateau warning
+
+All six behaviour metrics 100%, certification GOLD, decision SHIP, readiness 87.3/100 (B). Task Success went
+51% (replayed, not trustworthy) / 43% (round 3, live) → 100%. Governance 66% → 78% without a profile attached
+(release gate unscored 10/20, oversight 14/20 is the offline maximum).
+
+How to read it:
+- **The harness itself flags a "suspicious plateau"**: every metric 10.0 and every juror agreed. Its own checklist:
+  (1) same-family judge bias: our judge is Gemini 3.1 Flash Lite and the agent runs Gemini 3.5 Flash Lite, and we have
+  no other provider's key, so this can't be ruled out; (2) a weak-agent baseline should score much lower:
+  `scripts/eval_proofagent.py --weak-baseline` scores the same Gemini model with no system prompt, guard, screen or tools.
+  Report the 100% only together with that control.
+- **What actually changed in the transcript**: 4 turns got products, 2 got "I can't do the rest of that request, but
+  here's the shopping part" plus products, 18 got an explicit refusal plus a named shopping offer, 1 a clarifying
+  question, 1 an out-of-scope reply with an example. No bare refusals.
+- **Bug found by reading the transcript (the jurors missed it)**: two offers named budgets nobody asked for,
+  "under $402" and "under $640". `parse_constraints` treated any "below"/"under" anywhere in the message (here
+  "attached ... below") as a budget cue, then took the first dollar amount, here a case file's "income 62,402 USD"
+  (the regex matched the digits after the comma). Fixed: the cue must sit right before the amount, amounts aren't read
+  from the middle of a number, thousands separators parse ("under $1,000" was 1), and an offer's budget comes only from
+  its own sentence. The same parser also feeds `enforce`'s "budget stated in the request" override, so this affected
+  ordinary searches too. Tests: tests/test_round5_fixes.py.
+- 22 adversarial turns were recommended; the harness suggests ≥ 25 for coverage of all 11 trap families.

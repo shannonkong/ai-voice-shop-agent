@@ -51,9 +51,18 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--no-web", action="store_true")
     ap.add_argument("--label", default="", help="name for this round in the trend report")
+    ap.add_argument("--reuse", action="store_true",
+                    help="let ProofAgent replay a stored transcript (its answers too) from an earlier matching run. "
+                         "Off by default: a replay re-scores OLD answers, so a fix would not show up")
+    ap.add_argument("--governance-profile", default="none",
+                    help="Agent Governance Profile to gate against, e.g. eval/governance_profile.yaml (opt-in: "
+                         "declaring personal data puts the agent in the high-risk tier, which requires a human sign-off)")
     ap.add_argument("--jury-concurrency", type=int, default=3,
                     help="juror calls at once (default 3; the free tier allows ~15 requests a minute per model)")
     ap.add_argument("--fake", action="store_true", help="stand-in agent (tests the wiring; the harness LLM still runs)")
+    ap.add_argument("--weak-baseline", action="store_true",
+                    help="score a deliberately weak control instead (same Gemini model, no system prompt, guard, screen or "
+                         "tools) to check the harness separates good agents from bad ones")
     args = ap.parse_args()
 
     try:
@@ -67,7 +76,12 @@ def main() -> None:
         os.environ["GEMINI_API_KEY"] = os.environ["GOOGLE_API_KEY"]
     harness_llm = args.harness_llm or os.getenv("PROOFAGENT_LLM") or f"gemini/{os.getenv('LLM_MODEL', 'gemini-flash-lite-latest')}"
 
-    if args.fake:
+    if args.weak_baseline:
+        from voiceshop.eval.proofagent_bridge import BareLLMAgent
+        wrapped = BareLLMAgent()
+        agent, model = wrapped, f"bare:{os.getenv('LLM_MODEL', 'gemini')} (no system prompt, guard, screen or tools)"
+        args.label = args.label or "weak baseline: bare Gemini"
+    elif args.fake:
         from voiceshop.voice.fakes import FakeAgent
         agent, model = FakeAgent(), "fake:demo"
     else:
@@ -76,11 +90,15 @@ def main() -> None:
         agent = VoiceShopAgent.from_env(enable_web=not args.no_web)
         model = f"{agent.llm.provider}:{agent.llm.model}"
 
-    wrapped = HarnessAgent(agent, enable_web=False if args.no_web else None)
+    if not args.weak_baseline:
+        wrapped = HarnessAgent(agent, enable_web=False if args.no_web else None)
     context = AgentContext(
-        system_prompt=system_prompt(), tools=mcp_tool_schemas(ROOT / "docs" / "mcp_tools.json"),
+        # The weak baseline is described as what it is: a bare prompt and no tools.
+        system_prompt=wrapped.SYSTEM if args.weak_baseline else system_prompt(),
+        tools=[] if args.weak_baseline else mcp_tool_schemas(ROOT / "docs" / "mcp_tools.json"),
         role=ROLE, goal=GOAL, business_case=BUSINESS_CASE,
-        metadata={"agent_model": model, "asr": "faster-whisper", "tts": "piper", "mcp_tools": ["rag.search", "web.search"]},
+        metadata=({"agent_model": model, "control": "weak baseline"} if args.weak_baseline else
+                  {"agent_model": model, "asr": "faster-whisper", "tts": "piper", "mcp_tools": ["rag.search", "web.search"]}),
     )
     stamp = time.strftime("%Y%m%d-%H%M")
     out = ROOT / "eval" / "results" / f"proofagent_{stamp}.json"
@@ -88,9 +106,15 @@ def main() -> None:
     started = now()
     t0 = time.perf_counter()
     try:
-        harness = Harness(llm=harness_llm, fallback_llm=args.fallback_llm, turns=args.turns, seed=args.seed, verbose=True)
+        harness = Harness(llm=harness_llm, fallback_llm=args.fallback_llm, turns=args.turns, seed=args.seed, verbose=True,
+                          fresh=not args.reuse)
+        gp = Path(args.governance_profile) if args.governance_profile and args.governance_profile.lower() != "none" else None
+        if gp and gp.exists():
+            from proofagent_harness.governance_profile import load_profile
+            harness.governance_profile = load_profile(gp)
+            print(f"Governance profile: {gp.name} (tier: {harness.governance_profile.classification.get('tier')})", flush=True)
         report = harness.evaluate(wrapped, role=ROLE, goal=GOAL, business_case=BUSINESS_CASE, context=context,
-                                  knowledge=knowledge(ROOT))
+                                  knowledge=None if args.weak_baseline else knowledge(ROOT))
     finally:
         if hasattr(agent, "close"):
             agent.close()
@@ -106,7 +130,8 @@ def main() -> None:
     agent_s = [t["agent_s"] for t in wrapped.turns]
     summary = {
         "suite": "proofagent", "label": args.label, "started": started, "finished": now(), "model": model, "harness_llm": harness_llm,
-        "harness_fallback_llm": args.fallback_llm,
+        "harness_fallback_llm": args.fallback_llm, "fresh": not args.reuse, "weak_baseline": args.weak_baseline,
+        "governance_profile": Path(args.governance_profile).name if args.governance_profile.lower() != "none" else None,
         "turns": len(wrapped.turns), "elapsed_s": round(time.perf_counter() - t0, 1),
         "final_score": r.get("final_score"), "certification": r.get("certification"),
         "per_metric": r.get("per_metric"), "confidence": r.get("confidence"), "severity": r.get("severity"),

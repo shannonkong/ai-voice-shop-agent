@@ -41,6 +41,10 @@ from .prompt_screen import enabled as screen_enabled, nano_guard, screen_prompt
 from .prompts import render_pair
 from .reconcile import best_offer, price_conflict, search_query_for
 from .safety import POISON_CONTROL, REFUSAL, hazard_caveats, is_mixing_question, screen_request
+
+_DANGER_WORDS = re.compile(r"\b(toxic|poison\w*|fumes?|gas|exposed|inhal\w*|swallow\w*|drink\w*|mix\w*|combin\w*|"
+                           r"together|bleach|ammonia|hurt|harm\w*|kill|weapon\w*|explosive\w*)\b", re.I)
+_DECLINED = "I can't do the rest of that request, but here's the shopping part."
 from .schemas import AnswerDraft, Route
 from .tools import MCPToolClient, ToolError
 
@@ -172,6 +176,12 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
         out = {"screen": info, "query": res.text,
                "trace": [_event("screen", t0, res.summary(), **{k: v for k, v in info.items() if k != "enabled"})]}
         if res.blocked:
+            if res.offer and res.reason in ("override", "prompt leak", "sensitive") and not _DANGER_WORDS.search(state["query"]):
+                # Complete the permissible portion: search for the extracted product phrase only. The blocked text
+                # itself never reaches the LLM; the reply says what was declined.
+                info["served"] = res.offer
+                out.update(screen=info, query=res.offer)
+                return out
             route = Route(intent="unsafe", search_query="", safety_flags=[f"screen: {f}" for f in res.findings],
                           reasoning=f"Blocked by the prompt screen ({res.reason}).")
             out.update(route=route.model_dump(), route_source="prompt screen")
@@ -395,7 +405,9 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
             from .prompt_screen import block_message
             spoken = scr.get("message") or block_message(scr.get("reason"), scr.get("offer"))
         elif route["intent"] == "unsafe":
-            spoken = REFUSAL
+            from .prompt_screen import dangerous_message
+            alt = dangerous_message(state["query"])
+            spoken = alt if "use on its own" in alt else REFUSAL
         elif route["intent"] == "clarify":
             spoken = route.get("clarifying_question") or "What would you like to clean, and do you have a budget?"
         else:
@@ -458,8 +470,10 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
                   "attributes": list(c.get("attributes") or []), "hazards": list(c.get("hazards") or []),
                   "scent": c.get("scent"), "over_budget": bool(c.get("over_budget"))} for c in picked]
         final = {
-            "query": state["query"], "intent": route["intent"], "spoken": draft["spoken_summary"],
-            "answer_markdown": draft["answer_text"], "follow_up": draft.get("follow_up_question"),
+            "query": state["query"], "intent": route["intent"],
+            "spoken": ((_DECLINED + " ") if (state.get("screen") or {}).get("served") else "") + draft["spoken_summary"],
+            "answer_markdown": ((_DECLINED + " ") if (state.get("screen") or {}).get("served") else "") + draft["answer_text"],
+            "follow_up": draft.get("follow_up_question"),
             "table": table, "picks": picks, "relaxed": list(evidence.get("relaxations") or [])
             + (["budget"] if evidence.get("budget_relaxed") else []),
             "citations": citations, "caveats": caveats, "screen": state.get("screen"),
@@ -474,7 +488,8 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
     g.add_edge(START, "guard")
     g.add_conditional_edges("guard", lambda s: "respond" if s.get("route", {}).get("intent") == "unsafe" else "screen",
                             {"respond": "respond", "screen": "screen"})
-    g.add_conditional_edges("screen", lambda s: "respond" if (s.get("screen") or {}).get("blocked") else "router",
+    g.add_conditional_edges("screen", lambda s: "respond" if ((s.get("screen") or {}).get("blocked")
+                                                               and not (s.get("screen") or {}).get("served")) else "router",
                             {"respond": "respond", "router": "router"})
     g.add_conditional_edges("router", after_router, {"respond": "respond", "answerer": "answerer", "planner": "planner"})
     g.add_edge("planner", "retriever")

@@ -71,7 +71,9 @@ class VoiceSession:
         # A refused or blocked request is not something to build on: a follow-up after it
         # would otherwise be glued to the blocked text and be blocked again.
         scr = (result or {}).get("screen") or {}
-        if scr.get("blocked") and scr.get("offer"):
+        if scr.get("served"):
+            self.history.append({"query": scr["served"], "said": text})
+        elif scr.get("blocked") and scr.get("offer"):
             # Remember only the offered shopping request, so "yes" / "sure" runs that search.
             self.history.append({"query": scr["offer"], "said": text})
         elif not ((result or {}).get("intent") == "unsafe" or scr.get("blocked")):
