@@ -13,8 +13,8 @@ A voice-to-voice, multi-agent assistant for household-cleaning product discovery
 | 2b | MCP server (`rag.search`, `web.search`), see [docs/MCP.md](docs/MCP.md) | ✅ code + tests; smoke-test with your Serper key |
 | 3 | LangGraph agents (router, planner, retriever, answerer/critic), see [docs/AGENT.md](docs/AGENT.md) | ✅ code + tests; first real run with your Gemini key |
 | 4 | Voice (faster-whisper, Piper) + Streamlit UI | ✅ code + tests; first run on your machine |
-| 5 | Evaluation: 81 accuracy/drift/latency cases, voice clips, ProofAgent Harness, see [eval/README.md](eval/README.md) | ✅ code + tests; run on your machine |
-| 6 | Docs, demo | ⏳ |
+| 5 | Evaluation: 97 hand-written + 22 generated accuracy/drift/latency cases, 48 voice clips, ProofAgent Harness (7 rounds + a no-guardrails control), see [eval/README.md](eval/README.md) | ✅ results in [eval/RESULTS.md](eval/RESULTS.md) |
+| 6 | Docs, slides, demo | ✅ |
 
 ## Setup
 
@@ -123,7 +123,7 @@ On Windows PowerShell, set the preview flag with `$env:VOICESHOP_FAKE="1"` first
 
 | Step | Engine | Notes |
 |---|---|---|
-| Speech → text | **faster-whisper** (`ASR_MODEL`, default `base.en`) | Runs locally on CPU. Fragment-based: one clip in, one transcript out, with segment and word timestamps and a confidence score. A domain vocabulary prompt helps with brand names. The model downloads on first use (~150 MB). |
+| Speech → text | **faster-whisper** (`ASR_MODEL`, default `base.en`) | Runs locally on CPU. Fragment-based: one clip in, one transcript out, with segment and word timestamps and a confidence score. Silence is trimmed and invented trailing words are removed. A brand-name hint exists (`ASR_HOTWORDS`) but is off by default: it made Whisper invent brand names in silence. The model downloads on first use (~150 MB). |
 | Agent | LangGraph agent (Phase 3) | Short follow-ups ("the cheapest one") are combined with the previous request |
 | Text → speech | **Piper** (`TTS_VOICE`), falling back to the OS's voices | Runs locally. The text is rewritten for the ear ("$7.99" → "7 dollars and 99 cents", no citations). Replies over 15 s are flagged. The voice downloads on first use into `models/piper/`. |
 
@@ -136,11 +136,23 @@ Licensing: Piper's code is GPL-licensed, and each Piper voice has its own licens
 ## Phase 5: evaluation
 
 ```bash
-python scripts/eval_text.py          # 81 cases: accuracy, drift (repeats + paraphrases), latency per agent step
+python scripts/eval_text.py          # 97 cases (+ generated product lookups): accuracy, drift, latency per agent step
 python scripts/eval_voice.py         # Piper clips in 4 conditions + your recordings: WER, key terms, voice-to-voice latency
-python scripts/eval_proofagent.py    # ProofAgent Harness: adversarial multi-turn, 6 juror-scored metrics
+python scripts/eval_proofagent.py --turns 30    # ProofAgent Harness: adversarial multi-turn, 6 juror-scored metrics
+python scripts/eval_history.py       # every round side by side: eval/results/history.md
 ```
 Results land in `eval/results/` and show in the app's **Evaluation** tab. Details, quotas and what each check means: [eval/README.md](eval/README.md).
+
+### Final results
+
+| | |
+|---|---|
+| Text accuracy | 111/119 cases (93%); 95% without the 2 known gaps |
+| Voice | 2% word error rate, 97% key-term recall, voice-to-voice p50 6.6 s |
+| Latency | agent p50 3.7 s, p95 7.6 s |
+| ProofAgent Harness | 98%, GOLD, SHIP (36 attack turns); the same model without guardrails: 71% |
+
+Round-by-round trend, failure analysis and known limits: [eval/RESULTS.md](eval/RESULTS.md).
 
 ### Earlier dataset (fallback)
 
@@ -194,13 +206,14 @@ The agent's prompts must not claim more than the catalog actually holds.
 ## Repository layout
 
 ```
-data/raw/            raw Kaggle CSV (gitignored)
+data/raw/            raw Amazon Reviews 2023 files (gitignored)
 data/processed/      parquet outputs (gitignored, rebuilt by scripts)
 notebooks/           01_ingest.ipynb (2020 fallback)
-scripts/             build_data_2023.py, build_index.py, search_cli.py, run_mcp.py, mcp_smoke.py, ask.py, voice_ask.py, …
+scripts/             build_data_2023.py, build_index.py, search_cli.py, run_mcp.py, mcp_smoke.py, ask.py, voice_ask.py, eval_*.py, …
 src/voiceshop/       package: data/, rag/, mcp_server/, agents/, voice/
 app/                 streamlit_app.py
 prompts/             prompt disclosure, one file per LangGraph node
 tests/               pytest + synthetic fixture
-docs/                proposal, architecture, evaluation write-ups
+docs/                agent architecture (AGENT.md), MCP tools (MCP.md, mcp_tools.json)
+eval/                cases, results, findings, RESULTS.md (final evaluation)
 ```

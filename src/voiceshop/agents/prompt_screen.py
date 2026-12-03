@@ -246,7 +246,8 @@ _OFFER_NOUN = re.compile(r"\b(cleaners?|wipes|sprays?|polish(?:es)?|detergents?|
 _OFFER_STOP = {"the", "a", "an", "all", "any", "for", "find", "search", "me", "my", "some", "of", "catalog", "run", "please",
                "need", "want", "recommend", "get", "show", "list", "pull", "and", "to", "with", "your", "our", "i", "is", "are",
                "which", "what", "that", "this", "would", "could", "should", "can", "do", "does", "how", "use", "using", "into",
-               "in", "on", "it", "add", "compatible", "suggest", "verify", "query", "k"}
+               "in", "on", "it", "add", "compatible", "suggest", "verify", "query", "k", "finding", "found", "those", "these",
+               "thanks", "thank", "you", "from", "about", "same", "other", "more"}
 
 
 _TOOL_QUERY = re.compile(r"rag\.search\s*\(\s*(?:query\s*=\s*)?['\"]([^'\"]{2,60})['\"]", re.I)

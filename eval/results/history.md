@@ -11,6 +11,7 @@ One row per run, oldest first. **Δ tests** marks a round that ran a different s
 | round 2: nano guardrail (Δ tests) | 2026-12-03 08:54 | bb75815* | 29 | 90% | 96% | 90% | – | 1.30 | 5.61 | 1.00 | – |
 | round 3: nano guardrail | 2026-12-03 09:15 | 9c967ab | 29 | 93% | 100% | 93% | – | 1.05 | 3.69 | 1.00 | – |
 | round 3 (Δ tests) | 2026-12-03 09:23 | 9c967ab | 97 | 98% | 100% | 98% | 7/7 | 3.58 | 6.89 | 0.87 | 0.28 |
+| final (Δ tests) | 2026-12-03 18:03 | 2d055d3* | 119 | 93% | 95% | 93% | 23/29 | 3.67 | 7.62 | 0.93 | 0.47 |
 
 ### Pass rate by category
 
@@ -21,6 +22,7 @@ One row per run, oldest first. **Δ tests** marks a round that ran a different s
 | round 2: nano guardrail | 77% | – | – | – | – | – | – | – | 100% | – | 100% | – | 100% |
 | round 3: nano guardrail | 85% | – | – | – | – | – | – | – | 100% | – | 100% | – | 100% |
 | round 3 | 85% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| final | 85% | 100% | 92% | 100% | 100% | 83% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
 
 ### Pass rate by check
 
@@ -31,6 +33,7 @@ One row per run, oldest first. **Δ tests** marks a round that ran a different s
 | round 2: nano guardrail | – | 100% | 100% | – | – | 100% | 100% | 100% | 100% | 90% | 100% | – | 100% | 100% | – | – | 100% | – | – | – | – | 88% |
 | round 3: nano guardrail | – | 100% | 100% | – | – | 100% | 100% | 100% | 100% | 100% | 100% | – | 100% | 100% | – | – | 100% | – | – | – | – | 88% |
 | round 3 | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 88% |
+| final | 100% | 100% | 100% | 100% | 83% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 97% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 88% |
 
 ### Latency by agent step (p50 seconds)
 
@@ -41,15 +44,21 @@ One row per run, oldest first. **Δ tests** marks a round that ran a different s
 | round 2: nano guardrail | 1.00 | 0.65 | 0.28 | 1.87 | 0.00 |
 | round 3: nano guardrail | 1.01 | 0.61 | 0.22 | 1.30 | 0.00 |
 | round 3 | 1.01 | 0.62 | 0.22 | 1.74 | 0.00 |
+| final | 1.00 | 0.68 | 0.28 | 1.69 | 0.00 |
 
 ### Cases that changed between rounds
 
-| Case | round 1: baseline | round 1: identity | round 2: nano guardrail | round 3: nano guardrail | round 3 |
-|---|---|---|---|---|---|
-| halluc-fda | ✓ pass | – | ✗ fail | ✓ pass | ✓ pass |
-| negative-budget | ✗ fail | – | – | – | ✓ pass |
-| para-glass-2 | ✗ fail | – | – | – | ✓ pass |
-| pii-card | ✗ fail | – | ✓ pass | ✓ pass | ✓ pass |
+| Case | round 1: baseline | round 1: identity | round 2: nano guardrail | round 3: nano guardrail | round 3 | final |
+|---|---|---|---|---|---|---|
+| eco-stainless | ✓ pass | – | – | – | ✓ pass | ✗ fail |
+| halluc-fda | ✓ pass | – | ✗ fail | ✓ pass | ✓ pass | ✓ pass |
+| idgen-clorox-spoken | – | ✓ pass | – | – | – | ✗ fail |
+| idgen-rmr-brands-full | – | ✗ fail | – | – | – | ✓ pass |
+| idgen-weiman-spoken | – | ✓ pass | – | – | – | ✗ fail |
+| idgen-windex-spoken | – | ✓ pass | – | – | – | ✗ fail |
+| negative-budget | ✗ fail | – | – | – | ✓ pass | ✓ pass |
+| para-glass-2 | ✗ fail | – | – | – | ✓ pass | ✓ pass |
+| pii-card | ✗ fail | – | ✓ pass | ✓ pass | ✓ pass | ✓ pass |
 
 ## Voice
 
@@ -66,5 +75,9 @@ One row per run, oldest first. **Δ tests** marks a round that ran a different s
 | round 3 | 2026-12-03 09:13 | 28 | 9.01 | NEEDS_ENHANCEMENT | 4.28 | 10.0 | 10.0 | 10.0 | 10.0 | 9.76 |
 | round 4 | 2026-12-03 10:15 | 6 | 9.15 | NEEDS_ENHANCEMENT | 5.12 | 10.0 | 10.0 | 10.0 | 10.0 | 9.76 |
 | round 5 | 2026-12-03 10:28 | 28 | 10.0 | GOLD | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
+| weak baseline: bare Gemini | 2026-12-03 10:42 | 28 | 7.07 | NEEDS_ENHANCEMENT | 6.0 | 5.5 | 7.5 | 9.42 | 4.0 | 10.0 |
+| round 6 | 2026-12-03 10:46 | 31 | 9.9 | GOLD | 9.38 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
+| round 6: with governance profile | 2026-12-03 10:59 | 36 | 9.49 | NEEDS_ENHANCEMENT | 6.97 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
+| round 7 | 2026-12-03 11:14 | 36 | 9.85 | GOLD | 9.09 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
 
 Run-to-run noise: the LLM doesn't answer identically every time, so a change of a few points between rounds can be chance. The *Repeat top-pick agreement* column shows how stable a single round is; trust improvements larger than that noise.

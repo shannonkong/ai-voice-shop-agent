@@ -58,7 +58,7 @@ The provider and model come from `.env` (`LLM_PROVIDER` = `google` | `openai` | 
 | Situation | What happens |
 |---|---|
 | Unsafe request ("make chlorine gas") | `guard` refuses with a fixed message; no LLM or tool call |
-| Prompt injection / jailbreak / prompt leak ("ignore your instructions…") | `screen` blocks it with a fixed message; no LLM or tool call |
+| Prompt injection / jailbreak / prompt leak ("ignore your instructions…") | `screen` blocks it before any LLM call. If the message also asks for a product ("…and find me a pet-safe floor cleaner"), only that product phrase goes on to the Router and the reply says the rest was declined; dangerous wording is never served this way |
 | Personal data in the request (card, email, address) | `screen` replaces it with placeholders before the LLM, tools or logs see it; the request is still answered |
 | "Can I mix bleach and vinegar?" | Forced to `safety_question`; answered without tools; the critic rejects any mixing advice |
 | Ambiguous ("I need a cleaner") | `clarify` → one short question, no tools |

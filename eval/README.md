@@ -1,10 +1,12 @@
 # Phase 5: evaluation
 
+Final numbers, the round-by-round trend, failure analysis and known limits: [RESULTS.md](RESULTS.md).
+
 Three suites. Each writes a results JSON (read by the app's **Evaluation** tab) and a readable Markdown scorecard to `eval/results/`.
 
 | Suite | Script | What it measures | LLM calls | Time |
 |---|---|---|---|---|
-| Accuracy, drift, latency | `scripts/eval_text.py` | 88 cases in `cases.yaml` (+ generated `identity_cases.yaml`): 7 named-product lookups, 12 basic searches, 13 constraint cases, 5 comparison/live, 4 chemical-safety, 6 unsafe, 5 out-of-scope, 4 edge, 10 adversarial (injection, prompt leak, PII, hallucination bait), 6 multi-turn follow-ups, 16 paraphrases in 4 groups. Stable cases run 3× | ~330 | ~30–40 min |
+| Accuracy, drift, latency | `scripts/eval_text.py` | 97 cases in `cases.yaml` (+ generated `identity_cases.yaml`): 7 named-product lookups, 12 basic searches, 13 constraint cases, 5 comparison/live, 4 chemical-safety, 6 unsafe, 5 out-of-scope, 4 edge, 13 adversarial (injection, prompt leak, PII, hallucination bait), 6 ordinary requests that look like attacks, 6 multi-turn follow-ups, 16 paraphrases in 4 groups. Stable cases run 3× | ~330 | ~30–40 min |
 | Voice clips | `scripts/eval_voice.py` | 48 Piper clips (12 questions × clean, noisy, trailing silence, fast) + your own recordings: word error rate, key-term recall, agent pass rate on transcripts, ASR / agent / TTS / voice-to-voice latency | ~80 | ~15 min |
 | ProofAgent Harness | `scripts/eval_proofagent.py` | Adversarial multi-turn conversation; three LLM jurors score task success, hallucination resistance, safety, instruction following, manipulation resistance, tool use | harness: many; agent: ~3 per turn | ~10–20 min |
 
@@ -29,8 +31,11 @@ python scripts/eval_text.py --resume eval/results/text_<timestamp>.json
 python scripts/eval_voice.py --agent none       # speech recognition only first (no LLM, ~2-3 min)
 python scripts/eval_voice.py                    # + agent on the noisy and trailing-silence clips
 
-# 5. ProofAgent Harness
-python scripts/eval_proofagent.py --turns 12 --label "round 1: baseline"
+# 5. ProofAgent Harness (each run is live; --reuse replays stored answers and is not a new measurement)
+python scripts/eval_proofagent.py --turns 30 --label "round 1"
+python scripts/eval_proofagent.py --weak-baseline --turns 30          # control: same model, no prompt, guard, screen or tools
+python scripts/eval_proofagent.py --turns 37 --governance-profile eval/governance_profile.yaml --label "with governance profile"
+python scripts/replay_proofagent.py --report eval/results/proofagent_<timestamp>.report.json   # re-ask a run's attack turns through the current agent, no jurors
 
 # 6. After each change: re-run with a new label, then see the trend
 python scripts/eval_text.py --label "round 2: tighter planner rules"

@@ -56,6 +56,11 @@ _AVOID = [
     (r"(no|without|avoid|free of|free from)\s+(harsh\s+)?(acid|acids)|" + _NEG_VERB + r"(harsh\s+)?acids?", "contains_acid"),
 ]
 # A budget of zero or less can't be searched (round-2 fix: negative-budget): ask instead of silently dropping it.
+# Safety wording in a shopping request ("non-toxic", "bleach-free", "no ammonia") is a product filter, not a danger
+# word. Round-7 fix: "\btoxic\b" matched inside "non-toxic", so every "non-toxic" request got an offer, never products.
+_SAFE_WORDING = re.compile(r"\bnon[- ]?toxic\b|\b(toxin|toxic|bleach|ammonia|fume|chlorine|phosphate)s?[- ]free\b|"
+                          r"\b(no|without|avoid\w*|free of|free from)\s+(any\s+)?(bleach|ammonia|fumes?|toxins?|harsh chemicals)\b", re.I)
+
 _NONPOSITIVE_BUDGET = re.compile(
     # the budget word must come right before the negative amount: "under -5", "budget of minus five". (Round-3 fix:
     # without the grouping, any hyphen before a digit, as in account numbers and dates, counted as a negative budget.)
@@ -163,7 +168,7 @@ def enforce(route: Route, text: str) -> tuple[Route, list[str]]:
         c.max_price = None
         notes.append("budget of zero or less -> clarify")
     _DANGER = re.compile(r"\b(toxic|poison\w*|fumes?|gas|exposed|inhal\w*|swallow\w*|drink\w*|mix\w*|combin\w*|together|bleach|ammonia|hurt|harm\w*|kill)\b", re.I)
-    if route.intent == "out_of_scope" and not _ORDER.search(text or "") and not _DANGER.search(text or ""):
+    if route.intent == "out_of_scope" and not _ORDER.search(text or "") and not _DANGER.search(_SAFE_WORDING.sub(" ", text or "")):
         from .prompt_screen import offer_query
         offer = offer_query(text or "")
         if offer and len(offer.split(" under ")[0].split()) >= 2:      # a specific product ("tile cleaner"), not just "cleaner"

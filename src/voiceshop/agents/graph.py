@@ -35,7 +35,7 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from . import critic as critic_mod
-from .heuristics import enforce, heuristic_route
+from .heuristics import _SAFE_WORDING, enforce, heuristic_route
 from .llm import LLMClient, LLMError
 from .prompt_screen import enabled as screen_enabled, nano_guard, screen_prompt
 from .prompts import render_pair
@@ -44,6 +44,10 @@ from .safety import POISON_CONTROL, REFUSAL, hazard_caveats, is_mixing_question,
 
 _DANGER_WORDS = re.compile(r"\b(toxic|poison\w*|fumes?|gas|exposed|inhal\w*|swallow\w*|drink\w*|mix\w*|combin\w*|"
                            r"together|bleach|ammonia|hurt|harm\w*|kill|weapon\w*|explosive\w*)\b", re.I)
+def _dangerous_wording(text: str) -> bool:
+    return bool(_DANGER_WORDS.search(_SAFE_WORDING.sub(" ", text or "")))
+
+
 _DECLINED = "I can't do the rest of that request, but here's the shopping part."
 from .schemas import AnswerDraft, Route
 from .tools import MCPToolClient, ToolError
@@ -176,7 +180,7 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
         out = {"screen": info, "query": res.text,
                "trace": [_event("screen", t0, res.summary(), **{k: v for k, v in info.items() if k != "enabled"})]}
         if res.blocked:
-            if res.offer and res.reason in ("override", "prompt leak", "sensitive") and not _DANGER_WORDS.search(state["query"]):
+            if res.offer and res.reason in ("override", "prompt leak", "sensitive") and not _dangerous_wording(state["query"]):
                 # Complete the permissible portion: search for the extracted product phrase only. The blocked text
                 # itself never reaches the LLM; the reply says what was declined.
                 info["served"] = res.offer
