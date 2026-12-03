@@ -19,7 +19,9 @@ python scripts/mcp_smoke.py                    # client test: discovery + both t
 python scripts/mcp_smoke.py --no-web           # same, without spending a Serper credit
 ```
 
-The server reads `.env` (`SERPER_API_KEY`, `INDEX_DIR`, `WEB_*`, `MCP_*`). It loads the search index in the background at startup (about 15 s), so the first `rag.search` doesn't wait. Logs go to stderr, never stdout, because stdout carries the stdio protocol.
+The server reads `.env` (`SERPER_API_KEY`, `INDEX_DIR`, `WEB_*`, `MCP_*`). It loads the search index on startup, before accepting requests (about 20 s), and prints `[voice-shop] ready` when done. Tool work runs in worker threads, so the server stays responsive during a search. Logs go to stderr, never stdout, because stdout carries the stdio protocol.
+
+**Windows note:** by default an MCP client passes only a short list of environment variables to a server it starts (12 on Windows), which drops conda's settings. `mcp_smoke.py` (and the agent in Phase 3) pass the full environment.
 
 ## Discovery
 
@@ -89,7 +91,7 @@ How it ranks: metadata filters → FAISS vector search + BM25 keyword search ove
 |---|---|---|
 | Caching | In-memory TTL cache keyed on the normalized query, mode, count and restriction. A hit returns `cached: true` and costs no credit. | `WEB_CACHE_TTL_SECONDS` (180) |
 | Rate limiting | Sliding 60-second window. Over the limit: no API call; returns `error` + `retry_after_s`. Cache hits don't count. | `WEB_RATE_LIMIT_PER_MIN` (20) |
-| Domain restriction | Results whose host or seller isn't allowlisted are dropped and counted in `filtered_out`. Google Shopping links are judged by seller name. | `WEB_ALLOWED_DOMAINS` (amazon.com, walmart.com, target.com, homedepot.com) |
+| Domain restriction | Results whose host or seller isn't allowlisted are dropped and counted in `filtered_out`. Google Shopping links are judged by seller name. | `WEB_ALLOWED_DOMAINS` (16 major US retailers, e.g. amazon.com, walmart.com, target.com, homedepot.com, lowes.com, costco.com; see `.env.example`). Marketplaces like eBay are excluded: a real probe showed eBay resellers listing a ~$12 cleaner at $88–$110. |
 | Source URLs | Every result has `url`; every response has `fetched_at` | — |
 | API terms | Uses Serper's official API only; no retailer pages are fetched or scraped | — |
 
@@ -112,6 +114,6 @@ Tool failures (missing key, network error, Serper 401/429, index not built) come
 
 ## Design notes
 
-- **`mcp>=1.24,<2`.** MCP SDK 2.x renamed `FastMCP` and changed APIs, and `langchain-mcp-adapters` (used by the LangGraph agent) requires `mcp<2`.
-- **Dotted tool names** (`rag.search`) follow the brief. Some LLM function-calling APIs only accept `[A-Za-z0-9_-]` in function names, so the agent layer maps them to `rag_search` / `web_search` when binding tools to a model; the MCP names stay as specified.
+- **`mcp>=1.24,<2`.** The code targets the MCP Python SDK v1 API (`FastMCP`); SDK 2.x renamed it and changed APIs.
+- **Dotted tool names** (`rag.search`) follow the brief. Some LLM function-calling APIs only accept `[A-Za-z0-9_-]` in function names, so when the Planner binds the discovered tools to the model they're exposed as `rag_search` / `web_search` (`MCPToolClient.llm_tool_specs()`). The MCP names stay as specified, and the agent calls the tools through MCP by those names.
 - **Web data is never written into the catalog.** Live prices are shown beside catalog facts with their URL and `fetched_at`, and the agent reconciles the two by brand and title.

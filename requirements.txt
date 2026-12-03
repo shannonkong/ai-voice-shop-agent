@@ -10,19 +10,24 @@ pytest>=8
 sentence-transformers>=3.0
 faiss-cpu>=1.8
 rank-bm25>=0.2.2
-mcp>=1.24,<2          # v2 renamed FastMCP; langchain-mcp-adapters needs <2
+mcp>=1.24,<2          # code targets the v1 API (FastMCP); v2 renamed it
 httpx>=0.27
 cachetools>=5.3
 
-# Phase 3: LangGraph agents (provider packages are swappable)
-langgraph>=0.2
-langchain-core>=0.3
-langchain-openai
-langchain-anthropic
-langchain-mcp-adapters
+# Phase 3: LangGraph agents (install the provider package for your LLM_PROVIDER)
+langgraph>=1.0
+langchain-core>=1.0
+langchain-google-genai>=4.0   # LLM_PROVIDER=google (Gemini)
+# langchain-openai            # LLM_PROVIDER=openai
+# langchain-anthropic         # LLM_PROVIDER=anthropic
+# langchain-ollama            # LLM_PROVIDER=ollama
 
-# Phase 4: voice + UI
-faster-whisper>=1.0
-openai>=1.40
-streamlit>=1.38
-audio-recorder-streamlit
+# Phase 4: voice + UI (all free, run locally)
+faster-whisper>=1.1          # speech-to-text (Whisper on CPU)
+piper-tts>=1.3               # text-to-speech (neural voices, offline)
+pyttsx3>=2.90                # fallback TTS using the OS's built-in voices
+streamlit>=1.40              # UI (st.audio_input for mic recording)
+
+# Phase 5: evaluation
+pyyaml>=6.0                  # eval/cases.yaml
+proofagent-harness>=0.14     # adversarial multi-turn evaluation (LiteLLM: works with Gemini or a local Ollama model)

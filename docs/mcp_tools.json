@@ -156,7 +156,7 @@
                 }
               ],
               "default": null,
-              "description": "Scent word, e.g. 'lemon', 'unscented'.",
+              "description": "'scented' for any listed scent, or a scent word like 'lemon' or 'lavender'. For unscented products use attributes_all ['fragrance_free'] instead.",
               "title": "Scent"
             },
             "exclude_doc_ids": {

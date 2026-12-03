@@ -59,6 +59,10 @@ def test_allowlist_uses_host_or_seller_name():
     assert allowed_result("https://www.amazon.com/dp/X", "", allowed)
     assert allowed_result("https://www.google.com/shopping/1", "The Home Depot", allowed)
     assert not allowed_result("https://cheapstuff.example/x", "CheapStuffNow", allowed)
+    # Google Shopping seller names often carry a suffix
+    assert allowed_result("https://www.google.com/shopping/2", "Amazon.com - Seller", allowed)
+    assert allowed_result("https://www.google.com/shopping/3", "Home Depot", allowed)
+    assert not allowed_result("https://www.google.com/shopping/4", "eBay - amazon_deals", allowed)
 
 
 def test_shopping_search_filters_and_caches():
@@ -107,3 +111,15 @@ def test_errors_are_clear():
     nokey = WebSearch(api_key="", client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200))))
     with pytest.raises(WebSearchError, match="SERPER_API_KEY"):
         nokey.search("x")
+
+
+def test_default_allowlist_matches_real_seller_names():
+    """Seller names seen in a real Serper shopping response (Dec 2026)."""
+    from voiceshop.mcp_server.web import DEFAULT_ALLOWED
+    allowed = DEFAULT_ALLOWED.split(",")
+    g = "https://www.google.com/shopping/x"
+    for seller in ["Walmart - Tier Ten", "Lowe's", "Abt Electronics & Appliances", "WebstaurantStore.com",
+                   "Hy-Vee", "Target", "Costco", "Sam's Club", "CVS Pharmacy", "The Home Depot"]:
+        assert allowed_result(g, seller, allowed), seller
+    for seller in ["eBay - bux1443", "Culinary Depot", "Bortek Shop", "koalaeco.com", "Sears - Mac Marvel's"]:
+        assert not allowed_result(g, seller, allowed), seller

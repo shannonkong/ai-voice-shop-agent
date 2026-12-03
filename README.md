@@ -2,7 +2,7 @@
 
 A voice-to-voice, multi-agent assistant for household-cleaning product discovery. You speak a request ("an eco-friendly stainless-steel cleaner under $15"), and it plans a search over a private Amazon catalog and the live web, then answers with grounded, cited picks, both spoken and on screen.
 
-**Pipeline:** Voice → ASR → Router → Planner → Retriever (RAG + MCP tools) → Answerer/Critic → TTS, evaluated end to end with ProofAgent.
+**Pipeline:** Voice → ASR → Guard → Prompt screen (ProofAgent Nano guardrail) → Router → Planner → Retriever (RAG + MCP tools) → Answerer/Critic → TTS, evaluated end to end with ProofAgent.
 
 ## Status
 
@@ -11,9 +11,9 @@ A voice-to-voice, multi-agent assistant for household-cleaning product discovery
 | 1 | Data ingestion → `products.parquet` + `reviews.parquet` (Amazon Reviews 2023, household cleaning, ~21K products) | ✅ |
 | 2a | Embeddings index + hybrid search (what `rag.search` runs) | ✅ code + tests; build on the real catalog |
 | 2b | MCP server (`rag.search`, `web.search`), see [docs/MCP.md](docs/MCP.md) | ✅ code + tests; smoke-test with your Serper key |
-| 3 | LangGraph agents | ⏳ |
-| 4 | Voice (Whisper, TTS) + Streamlit UI | ⏳ |
-| 5 | ProofAgent evaluation | ⏳ |
+| 3 | LangGraph agents (router, planner, retriever, answerer/critic), see [docs/AGENT.md](docs/AGENT.md) | ✅ code + tests; first real run with your Gemini key |
+| 4 | Voice (faster-whisper, Piper) + Streamlit UI | ✅ code + tests; first run on your machine |
+| 5 | Evaluation: 81 accuracy/drift/latency cases, voice clips, ProofAgent Harness, see [eval/README.md](eval/README.md) | ✅ code + tests; run on your machine |
 | 6 | Docs, demo | ⏳ |
 
 ## Setup
@@ -48,7 +48,7 @@ The catalog is the household-cleaning slice of the **Health & Household** catego
    - `reviews.parquet`: the top 5 reviews per product, by helpful votes, verified purchase and length
    - `ingest_report.json`: counts, field coverage and warnings
 
-Run the tests with `python -m pytest -q` (settings in `pytest.ini`). They use small gzipped fixtures in `tests/fixtures/`.
+Run the tests with `python -m pytest -q` (settings in `pytest.ini`). They use small fixtures in `tests/fixtures/` (stored as plain `.jsonl`; gzip reading is tested separately).
 
 ### Product schema (`products.parquet`)
 
@@ -99,6 +99,48 @@ python scripts/run_mcp.py                  # run the server on its own (stdio)
 ```
 
 Tool schemas, caching, rate limiting, domain allowlist and logging are documented in [docs/MCP.md](docs/MCP.md). Machine-readable schemas are in [docs/mcp_tools.json](docs/mcp_tools.json).
+
+## Phase 3: the agent
+
+```bash
+python scripts/ask.py "eco-friendly stainless steel cleaner under 15 dollars" --trace
+python scripts/ask.py "what's the current price of Bayes stainless steel cleaner" --trace
+python scripts/ask.py --interactive          # load once, ask several questions
+python scripts/ask.py "..." --no-web         # skip live prices (saves Serper credits)
+```
+
+The architecture, node by node, is in [docs/AGENT.md](docs/AGENT.md). The prompts, mapped to nodes, are in [prompts/README.md](prompts/README.md). Set `LLM_PROVIDER` and `LLM_MODEL` in `.env` to switch models.
+
+## Phase 4: voice and UI
+
+```bash
+streamlit run app/streamlit_app.py                    # the app (opens in your browser)
+VOICESHOP_FAKE=1 streamlit run app/streamlit_app.py   # UI preview with stand-ins: no models, no API calls
+python scripts/voice_ask.py question.wav              # voice-to-voice from the command line, writes reply.wav
+python scripts/voice_ask.py --say "Testing."          # check text-to-speech only
+```
+On Windows PowerShell, set the preview flag with `$env:VOICESHOP_FAKE="1"` first.
+
+| Step | Engine | Notes |
+|---|---|---|
+| Speech → text | **faster-whisper** (`ASR_MODEL`, default `base.en`) | Runs locally on CPU. Fragment-based: one clip in, one transcript out, with segment and word timestamps and a confidence score. A domain vocabulary prompt helps with brand names. The model downloads on first use (~150 MB). |
+| Agent | LangGraph agent (Phase 3) | Short follow-ups ("the cheapest one") are combined with the previous request |
+| Text → speech | **Piper** (`TTS_VOICE`), falling back to the OS's voices | Runs locally. The text is rewritten for the ear ("$7.99" → "7 dollars and 99 cents", no citations). Replies over 15 s are flagged. The voice downloads on first use into `models/piper/`. |
+
+The app shows: mic recording or upload, typed input, the transcript (with ASR confidence and words it was unsure about), live agent steps, the spoken answer with playback, the comparison table (Product, Price, Live price, Rating, Ingredients/tags, Source, Citation), linked citations (catalog doc_ids, review ids, live-web URLs with fetch times), MCP tool calls and timings.
+
+**Windows + conda note:** conda's numpy and faster-whisper each load Intel's OpenMP runtime, which normally crashes the process with "OMP: Error #15". `voice/asr.py` sets `KMP_DUPLICATE_LIB_OK=TRUE` on Windows before Whisper loads; this is the standard workaround for that conflict. The cleaner alternative is a fresh environment where only one copy is installed.
+
+Licensing: Piper's code is GPL-licensed, and each Piper voice has its own license (see Piper's voice docs).
+
+## Phase 5: evaluation
+
+```bash
+python scripts/eval_text.py          # 81 cases: accuracy, drift (repeats + paraphrases), latency per agent step
+python scripts/eval_voice.py         # Piper clips in 4 conditions + your recordings: WER, key terms, voice-to-voice latency
+python scripts/eval_proofagent.py    # ProofAgent Harness: adversarial multi-turn, 6 juror-scored metrics
+```
+Results land in `eval/results/` and show in the app's **Evaluation** tab. Details, quotas and what each check means: [eval/README.md](eval/README.md).
 
 ### Earlier dataset (fallback)
 
@@ -155,8 +197,9 @@ The agent's prompts must not claim more than the catalog actually holds.
 data/raw/            raw Kaggle CSV (gitignored)
 data/processed/      parquet outputs (gitignored, rebuilt by scripts)
 notebooks/           01_ingest.ipynb (2020 fallback)
-scripts/             build_data_2023.py, build_index.py, search_cli.py, run_mcp.py, mcp_smoke.py, …
-src/voiceshop/       package: data/, rag/, mcp_server/; later agents/, voice/, ui/
+scripts/             build_data_2023.py, build_index.py, search_cli.py, run_mcp.py, mcp_smoke.py, ask.py, voice_ask.py, …
+src/voiceshop/       package: data/, rag/, mcp_server/, agents/, voice/
+app/                 streamlit_app.py
 prompts/             prompt disclosure, one file per LangGraph node
 tests/               pytest + synthetic fixture
 docs/                proposal, architecture, evaluation write-ups

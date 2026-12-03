@@ -138,3 +138,16 @@ def test_relevance_gate_blocks_off_topic_cheap_items(searcher):
     assert "amz2023-B1" not in ids(res)
     assert res["dropped_low_relevance"] >= 1
     assert all(r["scores"]["relevance"] >= 0.5 for r in res["results"])
+
+
+def test_scented_filter_never_returns_unscented(tmp_path):
+    rows = [_p("amz2023-A", "Floor cleaner lemon", 9.0, 4.5, 100, scent="Lemon"),
+            _p("amz2023-B", "Floor cleaner unscented", 9.0, 4.5, 100, ["fragrance_free"], scent="Unscented"),
+            _p("amz2023-C", "Floor cleaner plain", 9.0, 4.5, 100, scent=""),
+            _p("amz2023-D", "Floor cleaner lavender", 9.0, 4.5, 100, scent="Lavender & Rose")]
+    pd.DataFrame(rows).to_parquet(tmp_path / "p.parquet", index=False)
+    build_index(tmp_path / "p.parquet", None, tmp_path / "i", HashEmbedder(), log=lambda *_: None)
+    s = HybridSearcher.load(tmp_path / "i", HashEmbedder())
+    got = lambda scent: {r["doc_id"] for r in s.search("floor cleaner", {"scent": scent}, k=5, min_relevance=0)["results"]}
+    assert got("scented") == {"amz2023-A", "amz2023-D"}
+    assert got("lavender") == {"amz2023-D"}

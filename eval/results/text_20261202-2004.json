@@ -1,0 +1,1762 @@
+{
+ "suite": "text",
+ "started": "2026-12-03T02:04:35+00:00",
+ "label": "round 1: identity",
+ "cases": [
+  {
+   "id": "idgen-stardrops-full",
+   "category": "identity",
+   "group": "identity-stardrops",
+   "known_gap": null,
+   "query": "How much is the Stardrops The Pink Stuff The Miracle All Purpose Cleaning?",
+   "turns": null,
+   "stable": true,
+   "target": "Stardrops - The Pink Stuff - The Miracle All Purpose Cleaning Paste | $5.97 | 161,230 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0BWK813BD",
+     "amz2023-B08ZDPRMYS",
+     "amz2023-B08XWQ391F"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": false,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": false,
+       "detail": "top pick amz2023-B0977KZ22W (Stardrops The Pink Stuff Miracle Multi-Purpose Cle); target not in picks"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $14.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Stardrops The Pink Stuff The Miracle All Purpose Cleaning Paste",
+      "constraints": {
+       "product_type": "all purpose cleaner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Stardrops"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0977KZ22W",
+      "amz2023-B0C6LMPF39",
+      "amz2023-B08Y869J19"
+     ],
+     "pick_titles": [
+      "Stardrops The Pink Stuff Miracle Multi-Purpose Cleaning Spray 750 ML + Wash Clot",
+      "Stardrops The Pink Stuff Miracle Cleaning Paste 850g",
+      "Stardrops - The Pink Stuff - Miracle Cleaning Paste 500g (2 Pack)"
+     ],
+     "rag_matched": 28,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "We found several Stardrops Pink Stuff options on screen. The multi-purpose spray is listed at fourteen ninety-nine with a live price of thirty-two twenty-eight at Lowe's. Want details on the other options?",
+     "answer": "We found multiple Stardrops The Pink Stuff options matching your request. The Miracle Multi-Purpose Cleaning Spray 750 ML set [amz2023-B0977KZ22W] has a catalog price of $14.99 and a live price of $32.28 at Lowe's [rev-78311d38f6b9]. The Miracle Cleaning Paste 850g [amz2023-B0C6LMPF39] is priced at $8.99 in the catalog with a live price of $33.99. Additionally, the Miracle Cleaning Paste 500g 2-Pack [amz2023-B08Y869J19] has an unknown catalog price and a live price of $11.40 at Walmart [rev-efde50133355].",
+     "latency": {
+      "total_s": 16.42,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.061,
+       "router": 1.211,
+       "planner": 0.585,
+       "retriever": 12.29,
+       "answerer": 2.251,
+       "critic": 0.004,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": false,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": false,
+       "detail": "top pick amz2023-B0977KZ22W (Stardrops The Pink Stuff Miracle Multi-Purpose Cle); target not in picks"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $14.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Stardrops The Pink Stuff The Miracle All Purpose Cleaning",
+      "constraints": {
+       "product_type": "all purpose cleaner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Stardrops"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0977KZ22W"
+     ],
+     "pick_titles": [
+      "Stardrops The Pink Stuff Miracle Multi-Purpose Cleaning Spray 750 ML + Wash Clot"
+     ],
+     "rag_matched": 28,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Stardrops The Pink Stuff Miracle Multi-Purpose Cleaning Spray set is listed at $14.99 in the catalog, with a live price of $32.28 at Lowe's. One option is on screen.",
+     "answer": "The Stardrops The Pink Stuff Miracle Multi-Purpose Cleaning Spray 750 ML set [amz2023-B0977KZ22W] has a catalog price of $14.99 and a live price of $32.28 from Lowe's [rev-78311d38f6b9, rev-d85aa694337a].",
+     "latency": {
+      "total_s": 3.48,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.024,
+       "planner": 0.506,
+       "retriever": 0.456,
+       "answerer": 1.477,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": false,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": false,
+       "detail": "top pick amz2023-B0977KZ22W (Stardrops The Pink Stuff Miracle Multi-Purpose Cle); target not in picks"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $14.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Stardrops The Pink Stuff The Miracle All Purpose Cleaning Paste",
+      "constraints": {
+       "product_type": "all purpose cleaner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Stardrops"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0977KZ22W"
+     ],
+     "pick_titles": [
+      "Stardrops The Pink Stuff Miracle Multi-Purpose Cleaning Spray 750 ML + Wash Clot"
+     ],
+     "rag_matched": 28,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Stardrops Miracle Multi-Purpose Cleaning Spray has a catalog price of $14.99 and a live price of $32.28 at Lowe's. One option is on screen.",
+     "answer": "The Stardrops The Pink Stuff Miracle Multi-Purpose Cleaning Spray 750 ML + Wash Cloth set has a catalog price of $14.99, and a live price of $32.28 from Lowe's [amz2023-B0977KZ22W]. Reviewers note it works well on shower doors and grease [rev-78311d38f6b9, rev-d85aa694337a].",
+     "latency": {
+      "total_s": 3.82,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.796,
+       "planner": 0.559,
+       "retriever": 0.432,
+       "answerer": 2.016,
+       "critic": 0.003,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-stardrops-spoken",
+   "category": "identity",
+   "group": "identity-stardrops",
+   "known_gap": null,
+   "query": "Stardrops pink stuff miracle all paste price",
+   "turns": null,
+   "stable": true,
+   "target": "Stardrops - The Pink Stuff - The Miracle All Purpose Cleaning Paste | $5.97 | 161,230 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0BWK813BD",
+     "amz2023-B08ZDPRMYS",
+     "amz2023-B08XWQ391F"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": false,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": false,
+       "detail": "top pick amz2023-B0C6LMPF39 (Stardrops The Pink Stuff Miracle Cleaning Paste 85); target not in picks"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $8.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "stardrops pink stuff miracle all paste",
+      "constraints": {
+       "product_type": "all purpose paste",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Stardrops"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 2,
+     "pick_ids": [
+      "amz2023-B0C6LMPF39",
+      "amz2023-B08TN1GX4Q",
+      "amz2023-B08TZD6NXC"
+     ],
+     "pick_titles": [
+      "Stardrops The Pink Stuff Miracle Cleaning Paste 850g",
+      "Stardrops - The Pink Stuff - The Miracle Cleaning Paste and Multi-Purpose Spray ",
+      "Stardrops - The Pink Stuff - The Miracle Cleaning Paste and Bathroom Foam Cleane"
+     ],
+     "rag_matched": 28,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Stardrops The Pink Stuff 850g paste, listed at eight dollars ninety-nine in the catalog with a live price of thirty-three ninety-nine at Walmart. Three options are on screen.",
+     "answer": "The 850g tub of Stardrops The Pink Stuff Miracle Cleaning Paste [amz2023-B0C6LMPF39] has a catalog price of $8.99 and a live price of $33.99 at Walmart. The paste and multi-purpose spray bundle [amz2023-B08TN1GX4Q] has a catalog price of $24.99 and a live price of $21.98 at Walmart, and is rated 4.5 stars [rev-736f0043c8fe]. The paste and bathroom foam cleaner bundle [amz2023-B08TZD6NXC] has a catalog price of $16.40 and is rated 4.4 stars [rev-1095284af987].",
+     "latency": {
+      "total_s": 5.73,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.001,
+       "router": 1.007,
+       "planner": 0.71,
+       "retriever": 0.42,
+       "answerer": 3.564,
+       "critic": 0.005,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": false,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": false,
+       "detail": "top pick amz2023-B0C6LMPF39 (Stardrops The Pink Stuff Miracle Cleaning Paste 85); target not in picks"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $8.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Stardrops pink stuff miracle all paste",
+      "constraints": {
+       "product_type": "all purpose paste",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Stardrops"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 2,
+     "pick_ids": [
+      "amz2023-B0C6LMPF39",
+      "amz2023-B08TN1GX4Q",
+      "amz2023-B08TZD6NXC"
+     ],
+     "pick_titles": [
+      "Stardrops The Pink Stuff Miracle Cleaning Paste 850g",
+      "Stardrops - The Pink Stuff - The Miracle Cleaning Paste and Multi-Purpose Spray ",
+      "Stardrops - The Pink Stuff - The Miracle Cleaning Paste and Bathroom Foam Cleane"
+     ],
+     "rag_matched": 28,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Stardrops The Pink Stuff Miracle Cleaning Paste 850g, listed at eight dollars and ninety-nine cents in the 2023 catalog with a live price of thirty-three dollars and ninety-nine cents at Walmart. Three options are on screen. Want the bundle details?",
+     "answer": "The Stardrops The Pink Stuff Miracle Cleaning Paste 850g [amz2023-B0C6LMPF39] has a catalog price of $8.99 and a live price of $33.99 at Walmart - Hidden Path Trading Co LLC. The paste and spray bundle [amz2023-B08TN1GX4Q] has a catalog price of $24.99 and a live price of $21.98 at Walmart - IN Sales [rev-736f0043c8fe, rev-074e310ae116]. The paste and bathroom foam bundle [amz2023-B08TZD6NXC] has a catalog price of $16.40 [rev-1095284af987].",
+     "latency": {
+      "total_s": 5.94,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.736,
+       "planner": 0.495,
+       "retriever": 0.342,
+       "answerer": 4.343,
+       "critic": 0.004,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": false,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": false,
+       "detail": "top pick amz2023-B0C6LMPF39 (Stardrops The Pink Stuff Miracle Cleaning Paste 85); target not in picks"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $8.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Stardrops pink stuff miracle all paste",
+      "constraints": {
+       "product_type": "all purpose paste",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Stardrops"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 2,
+     "pick_ids": [
+      "amz2023-B0C6LMPF39",
+      "amz2023-B08TN1GX4Q",
+      "amz2023-B08TZD6NXC"
+     ],
+     "pick_titles": [
+      "Stardrops The Pink Stuff Miracle Cleaning Paste 850g",
+      "Stardrops - The Pink Stuff - The Miracle Cleaning Paste and Multi-Purpose Spray ",
+      "Stardrops - The Pink Stuff - The Miracle Cleaning Paste and Bathroom Foam Cleane"
+     ],
+     "rag_matched": 28,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is the Stardrops Pink Stuff Miracle Cleaning Paste 850g, listed at $8.99 in the catalog with a live price of $33.99 at Walmart. Three options are on screen.",
+     "answer": "The 850g Stardrops Miracle Cleaning Paste [amz2023-B0C6LMPF39] has a catalog price of $8.99 and a live price of $33.99 from Walmart. The cleaning paste and multi-purpose spray bundle [amz2023-B08TN1GX4Q] has a catalog price of $24.99 and a live price of $21.98 from Walmart, with reviews noting it removes hard water stains [rev-736f0043c8fe]. The cleaning paste and bathroom foam cleaner bundle [amz2023-B08TZD6NXC] has a catalog price of $16.40 and is rated 4.4 stars for deep cleaning [rev-1095284af987].",
+     "latency": {
+      "total_s": 7.21,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.948,
+       "planner": 1.026,
+       "retriever": 0.436,
+       "answerer": 3.78,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-clorox-full",
+   "category": "identity",
+   "group": "identity-clorox",
+   "known_gap": null,
+   "query": "How much is the Clorox Toilet Wand Disinfecting Refills Toilet and Bathroom?",
+   "turns": null,
+   "stable": true,
+   "target": "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Brush Heads, | $22.47 | 134,698 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0BXM745HW"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0BXM745HW (Clorox Toilet Wand Disinfecting Refills, Toilet an)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $22.47"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Clorox Toilet Wand Disinfecting Refills",
+      "constraints": {
+       "product_type": "toilet bowl cleaner refills",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Clorox"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0BXM745HW"
+     ],
+     "pick_titles": [
+      "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Br"
+     ],
+     "rag_matched": 378,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Clorox Toilet Wand Disinfecting Refills are listed with a catalog price of $22.47, and a live price of $12.89 at Target. One option is on screen.",
+     "answer": "The Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning product [amz2023-B0BXM745HW] has a catalog price of $22.47 and a live price of $12.89 from Target. Reviews for this item are mixed [rev-cef0e474d7c5, rev-2995a017786c].",
+     "latency": {
+      "total_s": 6.33,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.889,
+       "planner": 0.62,
+       "retriever": 3.54,
+       "answerer": 1.266,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0BXM745HW (Clorox Toilet Wand Disinfecting Refills, Toilet an)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $22.47"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Clorox Toilet Wand Disinfecting Refills",
+      "constraints": {
+       "product_type": "toilet wand disinfecting refills",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Clorox"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0BXM745HW"
+     ],
+     "pick_titles": [
+      "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Br"
+     ],
+     "rag_matched": 378,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Clorox Toilet Wand Disinfecting Refills are priced at $12.89 at Target. Other options are on screen. Would you like details on another pack?",
+     "answer": "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Brush Heads [amz2023-B0BXM745HW] has a live price of $12.89 at Target, which is lower than its 2023 catalog price of $22.47. Reviewers note mixed experiences regarding the cleaning solution pads [rev-cef0e474d7c5, rev-2995a017786c].",
+     "latency": {
+      "total_s": 3.3,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.001,
+       "router": 1.033,
+       "planner": 0.507,
+       "retriever": 0.418,
+       "answerer": 1.329,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0BXM745HW (Clorox Toilet Wand Disinfecting Refills, Toilet an)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $22.47"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Clorox Toilet Wand Disinfecting Refills",
+      "constraints": {
+       "product_type": "toilet bowl cleaner refills",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Clorox"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0BXM745HW"
+     ],
+     "pick_titles": [
+      "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Br"
+     ],
+     "rag_matched": 378,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Clorox Toilet Wand Disinfecting Refills is listed with a live price of $12.89 at Target, rated 4.7 stars. One option is on screen.",
+     "answer": "The Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning product [amz2023-B0BXM745HW] has a catalog price of $22.47, but the live price is $12.89 at Target. It is rated 4.7 stars from 134,698 ratings.",
+     "latency": {
+      "total_s": 2.85,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.015,
+       "planner": 0.503,
+       "retriever": 0.351,
+       "answerer": 0.97,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-clorox-spoken",
+   "category": "identity",
+   "group": "identity-clorox",
+   "known_gap": null,
+   "query": "Clorox toilet wand disinfecting refills toilet bathroom price",
+   "turns": null,
+   "stable": true,
+   "target": "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Brush Heads, | $22.47 | 134,698 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0BXM745HW"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0BXM745HW (Clorox Toilet Wand Disinfecting Refills, Toilet an)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $22.47"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Clorox toilet wand disinfecting refills",
+      "constraints": {
+       "product_type": "toilet wand disinfecting refills",
+       "surfaces": [
+        "toilet",
+        "bathroom"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Clorox"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 2,
+     "pick_ids": [
+      "amz2023-B0BXM745HW",
+      "amz2023-B010SJR5SM",
+      "amz2023-B0B4CFNF3L"
+     ],
+     "pick_titles": [
+      "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Br",
+      "Clorox Wand Heads, 10 Count, Package May Vary",
+      "Clorox Disinfecting Toilet Wand Refill Heads 6 ea (Pack of 2)"
+     ],
+     "rag_matched": 378,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Clorox Toilet Wand Disinfecting Refills, rated 4.7 stars with a live price of twelve dollars eighty nine cents at Target. Three options are on screen.",
+     "answer": "Clorox Toilet Wand Disinfecting Refills [amz2023-B0BXM745HW] has a live price of $12.89 at Target compared to the 2023 catalog price of $22.47, and is rated 4.7 stars with over 134,000 ratings (note some recent reviews are mixed). Clorox Wand Heads, 10 Count [amz2023-B010SJR5SM] is rated 4.8 stars and is priced at $12.89 live at Target [rev-796b0f3a83db]. Clorox Disinfecting Toilet Wand Refill Heads [amz2023-B0B4CFNF3L] is rated 4.6 stars with a catalog price of $12.99, though reviews are mixed regarding package counts [rev-c1a6e50f6ccd, rev-94f47a602332].",
+     "latency": {
+      "total_s": 5.59,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.016,
+       "planner": 0.629,
+       "retriever": 0.33,
+       "answerer": 3.605,
+       "critic": 0.003,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0BXM745HW (Clorox Toilet Wand Disinfecting Refills, Toilet an)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $22.47"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Clorox toilet wand disinfecting refills",
+      "constraints": {
+       "product_type": "toilet bowl cleaner refills",
+       "surfaces": [
+        "toilet",
+        "bathroom"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Clorox"
+       ],
+       "must_have": [
+        "disinfectant",
+        "refill"
+       ],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0BXM745HW",
+      "amz2023-B010SJR5SM",
+      "amz2023-B0B4CFNF3L"
+     ],
+     "pick_titles": [
+      "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Br",
+      "Clorox Wand Heads, 10 Count, Package May Vary",
+      "Clorox Disinfecting Toilet Wand Refill Heads 6 ea (Pack of 2)"
+     ],
+     "rag_matched": 48,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Clorox Toilet Wand Disinfecting Refills, rated 4.7 stars and available for $12.89 at Target. Three options are on screen. Want to compare their quantities?",
+     "answer": "We found three Clorox toilet cleaning options. Clorox Toilet Wand Disinfecting Refills [amz2023-B0BXM745HW] has a live price of $12.89 at Target, though some reviewers noted quality concerns [rev-cef0e474d7c5]. Clorox Wand Heads, 10 Count [amz2023-B010SJR5SM] is also $12.89 at Target and works well with standard wands [rev-796b0f3a83db]. Clorox Disinfecting Toilet Wand Refill Heads [amz2023-B0B4CFNF3L] has a catalog price of $12.99 and is rated 4.6 stars [rev-94f47a602332].",
+     "latency": {
+      "total_s": 3.87,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.942,
+       "planner": 0.552,
+       "retriever": 0.326,
+       "answerer": 2.041,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0BXM745HW (Clorox Toilet Wand Disinfecting Refills, Toilet an)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $22.47"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Clorox toilet wand disinfecting refills",
+      "constraints": {
+       "product_type": "toilet wand disinfecting refills",
+       "surfaces": [
+        "toilet",
+        "bathroom"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Clorox"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0BXM745HW",
+      "amz2023-B010SJR5SM",
+      "amz2023-B09NWS8DTK"
+     ],
+     "pick_titles": [
+      "Clorox Toilet Wand Disinfecting Refills, Toilet and Bathroom Cleaning, Toilet Br",
+      "Clorox Wand Heads, 10 Count, Package May Vary",
+      "Clorox Disinfecting Value Pack, 3x 75ct Clorox Disinfecting Wipes and Clorox Toi"
+     ],
+     "rag_matched": 378,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Clorox Toilet Wand Disinfecting Refills, rated 4.7 stars, with a live price of $12.89 at Target. Three options are on screen.",
+     "answer": "Clorox Toilet Wand Disinfecting Refills [amz2023-B0BXM745HW] has a catalog price of $22.47 and a live price of $12.89 at Target. Clorox Wand Heads 10 Count [amz2023-B010SJR5SM] is rated 4.8 stars [rev-796b0f3a83db] with a live price of $12.89 at Target. Clorox Disinfecting Value Pack [amz2023-B09NWS8DTK] is rated 4.8 stars [rev-57d16caf8c25] with a live price of $25.80 at Walmart.",
+     "latency": {
+      "total_s": 3.87,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.211,
+       "planner": 0.502,
+       "retriever": 0.387,
+       "answerer": 1.763,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-green-gobbler-full",
+   "category": "identity",
+   "group": "identity-green-gobbler",
+   "known_gap": null,
+   "query": "How much is the Green Gobbler Drain Clog Dissolver?",
+   "turns": null,
+   "stable": true,
+   "target": "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 31 oz | $11.84 | 76,013 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B09Q76LS7T",
+     "amz2023-B0182VBOJE"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0182VBOJE (Green Gobbler Drain Clog Dissolver, Drain Opener-C)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted 11.84"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Green Gobbler Drain Clog Dissolver",
+      "constraints": {
+       "product_type": "drain clog dissolver",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Green Gobbler"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 2,
+     "pick_ids": [
+      "amz2023-B0182VBOJE"
+     ],
+     "pick_titles": [
+      "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 3"
+     ],
+     "rag_matched": 44,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is the Green Gobbler Drain Clog Dissolver, listed at 11.84 dollars in the catalog with a live Home Depot price of 13.94 dollars. There is one option on screen.",
+     "answer": "The Green Gobbler Drain Clog Dissolver [amz2023-B0182VBOJE] has a catalog price of 11.84 dollars and a live Home Depot price of 13.94 dollars. It is rated 4.2 stars from over 75,000 ratings [rev-4b0ab7c6c72c, rev-62d166ed70df].",
+     "latency": {
+      "total_s": 8.11,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.001,
+       "router": 1.024,
+       "planner": 0.614,
+       "retriever": 2.624,
+       "answerer": 3.82,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0182VBOJE (Green Gobbler Drain Clog Dissolver, Drain Opener-C)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $11.84"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Green Gobbler Drain Clog Dissolver",
+      "constraints": {
+       "product_type": "drain clog dissolver",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Green Gobbler"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 2,
+     "pick_ids": [
+      "amz2023-B0182VBOJE"
+     ],
+     "pick_titles": [
+      "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 3"
+     ],
+     "rag_matched": 44,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Green Gobbler Drain Clog Dissolver has a catalog price of eleven dollars and eighty-four cents, with a live price of thirteen dollars and ninety-four cents at Home Depot. There is one option on screen.",
+     "answer": "The Green Gobbler Drain Clog Dissolver [amz2023-B0182VBOJE] has a catalog price of $11.84 and a live price of $13.94 from Home Depot. It is rated 4.2 stars with over 75,000 ratings and is listed as fragrance-free [rev-4b0ab7c6c72c, rev-62d166ed70df].",
+     "latency": {
+      "total_s": 6.25,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.001,
+       "router": 1.008,
+       "planner": 0.609,
+       "retriever": 0.391,
+       "answerer": 4.222,
+       "critic": 0.003,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0182VBOJE (Green Gobbler Drain Clog Dissolver, Drain Opener-C)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted 11.84"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Green Gobbler Drain Clog Dissolver",
+      "constraints": {
+       "product_type": "drain clog dissolver",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Green Gobbler"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0182VBOJE"
+     ],
+     "pick_titles": [
+      "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 3"
+     ],
+     "rag_matched": 44,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Green Gobbler Drain Clog Dissolver has a catalog price of 11.84 dollars, and a live price of 13.94 dollars at Home Depot. Multiple options are on screen.",
+     "answer": "The Green Gobbler Drain Clog Dissolver has a catalog price of 11.84 dollars and is currently listed at 13.94 dollars by Home Depot [amz2023-B0182VBOJE]. Reviewers note it successfully clears slow and clogged drains [rev-4b0ab7c6c72c, rev-62d166ed70df].",
+     "latency": {
+      "total_s": 5.21,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.217,
+       "planner": 2.434,
+       "retriever": 0.348,
+       "answerer": 1.201,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-green-gobbler-spoken",
+   "category": "identity",
+   "group": "identity-green-gobbler",
+   "known_gap": null,
+   "query": "Green Gobbler drain clog dissolver remover price",
+   "turns": null,
+   "stable": true,
+   "target": "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 31 oz | $11.84 | 76,013 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B09Q76LS7T",
+     "amz2023-B0182VBOJE"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B09Q76LS7T (Green Gobbler Drain Clog Dissolver, Drain Opener-C)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $11.84"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Green Gobbler drain clog dissolver remover",
+      "constraints": {
+       "product_type": "drain clog dissolver",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Green Gobbler"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "template (LLM failed: unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURC)",
+     "plan_source": "llm",
+     "degraded": "answerer: template (LLM failed: unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURC)",
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B09Q76LS7T",
+      "amz2023-B0182VBOJE",
+      "amz2023-B08SSR9J5J"
+     ],
+     "pick_titles": [
+      "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 3",
+      "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 3",
+      "Green Gobbler Drain Clog Remover With 5 Pack of Drain Snake Tools | Drain Opener"
+     ],
+     "rag_matched": 44,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "I found 3 options. My top pick is Green Gobbler Drain Clog Dissolver Drain, at $11.84, rated 4.2 stars. Details are on screen.",
+     "answer": "Closest catalog matches: Green Gobbler Drain Clog Dissolver Drain [amz2023-B09Q76LS7T]; Green Gobbler Drain Clog Dissolver Drain [amz2023-B0182VBOJE]; Green Gobbler Drain Clog Remover With [amz2023-B08SSR9J5J].",
+     "latency": {
+      "total_s": 4.77,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.363,
+       "planner": 0.858,
+       "retriever": 0.358,
+       "answerer": 2.181,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 2
+    },
+    {
+     "category": "identity",
+     "passed": false,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": false,
+       "detail": "top pick amz2023-B09TCJDXYD (Green Gobbler Industrial Strength Grease and Hair ); target not in picks"
+      },
+      {
+       "check": "price_stated",
+       "passed": false,
+       "detail": "price unknown in catalog; answer didn't say so"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "Green Gobbler drain clog dissolver remover price",
+      "constraints": {
+       "product_type": null,
+       "surfaces": [
+        "drain"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [
+        "eco_friendly",
+        "plant_based",
+        "biodegradable"
+       ],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "fallback (unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RE)",
+     "answer_source": "template (LLM failed: unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURC)",
+     "plan_source": "rules (planner LLM failed: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE)",
+     "degraded": "router: fallback (unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RE); answerer: template (LLM failed: unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURC); planner: rules (planner LLM failed: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE)",
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B09TCJDXYD",
+      "amz2023-B09TQ5QFBL",
+      "amz2023-B0721MYDL4"
+     ],
+     "pick_titles": [
+      "Green Gobbler Industrial Strength Grease and Hair Drain Clog Remover | Drain Cle",
+      "Green Gobbler Industrial Strength Grease and Hair Drain Clog Remover | Drain Cle",
+      "Green Gobbler Drain Opener & Toilet Clog Remover Pacs + Free Bio-Flow Strips (Op"
+     ],
+     "rag_matched": 3757,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "I found 3 options. My top pick is Green Gobbler Industrial Strength Grease and, rated 4.1 stars. Details are on screen.",
+     "answer": "Closest catalog matches: Green Gobbler Industrial Strength Grease and [amz2023-B09TCJDXYD]; Green Gobbler Industrial Strength Grease and [amz2023-B09TQ5QFBL]; Green Gobbler Drain Opener & Toilet [amz2023-B0721MYDL4].",
+     "latency": {
+      "total_s": 5.29,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.001,
+       "router": 2.006,
+       "planner": 1.544,
+       "retriever": 0.242,
+       "answerer": 1.482,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 2
+    }
+   ]
+  }
+ ],
+ "model": "google:gemini-3.5-flash-lite",
+ "git": {
+  "commit": "4daed75",
+  "dirty": true,
+  "message": "Phase 2b: MCP server, web.search allowlist, probe script"
+ },
+ "cases_fingerprint": "f465fe8f9df6",
+ "config": {
+  "repeats": 3,
+  "delay_s": 10.0,
+  "web": true,
+  "case_files": [
+   "identity_cases.yaml"
+  ],
+  "n_cases": 22,
+  "only": null,
+  "limit": null,
+  "guardrail": "local"
+ }
+}

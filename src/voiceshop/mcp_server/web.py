@@ -29,7 +29,7 @@ import httpx
 from cachetools import TTLCache
 
 SERPER_URL = {"web": "https://google.serper.dev/search", "shopping": "https://google.serper.dev/shopping"}
-DEFAULT_ALLOWED = "amazon.com,walmart.com,target.com,homedepot.com"
+DEFAULT_ALLOWED = "amazon.com,walmart.com,target.com,homedepot.com,lowes.com,costco.com,samsclub.com,bjs.com,kroger.com,meijer.com,hy-vee.com,cvs.com,walgreens.com,staples.com,webstaurantstore.com,abt.com"
 
 _PRICE_RE = re.compile(r"\$\s?(\d{1,5}(?:,\d{3})*(?:\.\d{1,2})?)")
 _AVAIL = [
@@ -94,8 +94,10 @@ def allowed_result(url: str, source: str, allowed: list[str]) -> bool:
     keys = {_domain_key(a) for a in allowed}
     if any(host == a or host.endswith("." + a) for a in allowed):
         return True
-    # Shopping links often go through google.com; judge those by the seller name.
-    return _domain_key(source) in keys if source else False
+    # Shopping links often go through google.com; judge those by the seller name, which
+    # may carry a suffix ("Walmart - Seller", "Amazon.com - Seller", "Target.com").
+    seller = _domain_key(source) if source else ""
+    return bool(seller) and any(seller.startswith(k) for k in keys)
 
 
 def normalize(mode: str, payload: dict) -> list[dict]:

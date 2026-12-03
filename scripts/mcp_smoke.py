@@ -10,19 +10,27 @@ prints each tool's input schema, then calls the tools and prints a summary.
 import argparse
 import asyncio
 import json
+import os
 import sys
+import time
+from datetime import timedelta
 from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[1]
+TIMEOUT = timedelta(seconds=180)   # fail with an error instead of waiting forever
 
 
 async def run(a) -> None:
-    params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "scripts" / "run_mcp.py")], cwd=str(ROOT))
+    # Pass the full environment: by default the MCP client forwards only a short list of
+    # variables (12 on Windows), which drops conda's settings for the server process.
+    params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "scripts" / "run_mcp.py")],
+                                   cwd=str(ROOT), env=dict(os.environ))
+    print("Starting the server (it loads the search index first, ~20 s) …", flush=True)
     async with stdio_client(params) as (read, write), ClientSession(read, write) as s:
-        init = await s.initialize()
+        init = await asyncio.wait_for(s.initialize(), timeout=TIMEOUT.total_seconds())
         print(f"Connected to {init.serverInfo.name} (protocol {init.protocolVersion})")
         tools = (await s.list_tools()).tools
         print(f"\nDiscovered {len(tools)} tools:")
@@ -36,10 +44,12 @@ async def run(a) -> None:
             print(f"\nWrote schemas to {out}")
 
         print("\nrag.search('eco-friendly stainless steel cleaner', max_price=15, eco tags) …")
-        r = await s.call_tool("rag.search", {
+        t0 = time.perf_counter()
+        r = await s.call_tool("rag.search", read_timeout_seconds=TIMEOUT, arguments={
             "query": "eco-friendly stainless steel cleaner",
             "filters": {"max_price": 15, "attributes_any": ["eco_friendly", "plant_based", "biodegradable"]},
             "k": 3})
+        print(f"  answered in {time.perf_counter() - t0:.1f}s")
         rag = r.structuredContent or json.loads(r.content[0].text)
         if rag.get("error"):
             print("  ERROR:", rag["error"])
@@ -51,7 +61,7 @@ async def run(a) -> None:
             brand, title = top["brand"] or "", top["title"][:60]
             q = title if title.lower().startswith(brand.lower()) else f"{brand} {title}".strip()
             print(f"\nweb.search('{q}', mode=shopping) …")
-            w = await s.call_tool("web.search", {"query": q, "mode": "shopping", "num": 3})
+            w = await s.call_tool("web.search", {"query": q, "mode": "shopping", "num": 3}, read_timeout_seconds=TIMEOUT)
             web = w.structuredContent or json.loads(w.content[0].text)
             if web.get("error"):
                 print("  ERROR:", web["error"])

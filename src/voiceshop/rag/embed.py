@@ -129,7 +129,8 @@ class SentenceTransformerEmbedder(Embedder):
                 "and, if the tokenizer loads but the model doesn't, pin a known-good pair:\n"
                 '    python -m pip install "sentence-transformers==3.3.1" "transformers==4.46.3"'
             ) from e
-        self.dim = self.model.get_sentence_embedding_dimension()
+        get_dim = getattr(self.model, "get_embedding_dimension", None) or self.model.get_sentence_embedding_dimension
+        self.dim = get_dim()   # renamed in newer sentence-transformers; works with both
         key = next((k for k in _PREFIXES if k in name.lower()), None)
         self.q_prefix, self.d_prefix = _PREFIXES.get(key, ("", ""))
 

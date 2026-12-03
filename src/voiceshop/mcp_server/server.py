@@ -8,7 +8,7 @@ the typed signatures below and served through standard MCP tool discovery
 (`tools/list`). Every call is logged to logs/tool_calls.jsonl.
 
 Run:
-    python scripts/run_mcp.py                       # stdio (what the agent uses)
+    python scripts/run_mcp.py                       # stdio (what the agent uses); loads the index first (~20 s)
     python scripts/run_mcp.py --transport http      # streamable HTTP on MCP_HTTP_PORT
 """
 from __future__ import annotations
@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 from typing import Literal
 
+import anyio
 from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field
 
@@ -45,7 +46,7 @@ class RagFilters(BaseModel):
     attributes_all: list[Attribute] = Field(default_factory=list, description="Product must have ALL of these tags (seller claims mined from the listing).")
     attributes_any: list[Attribute] = Field(default_factory=list, description="Product must have AT LEAST ONE of these tags.")
     exclude_hazards: list[Hazard] = Field(default_factory=list, description="Drop products whose listing mentions these hazards.")
-    scent: str | None = Field(None, description="Scent word, e.g. 'lemon', 'unscented'.")
+    scent: str | None = Field(None, description="'scented' for any listed scent, or a scent word like 'lemon' or 'lavender'. For unscented products use attributes_all ['fragrance_free'] instead.")
     exclude_doc_ids: list[str] = Field(default_factory=list, description="doc_ids to leave out (e.g. already shown).")
 
 
@@ -133,11 +134,13 @@ def get_searcher():
     global _searcher
     with _searcher_lock:
         if _searcher is None:
+            print(f"[voice-shop] loading index from {_index_dir()} (embedding model + keyword index, "
+                  "~15-30 s) …", file=sys.stderr, flush=True)
             from ..rag.search import HybridSearcher
             t0 = time.perf_counter()
             _searcher = HybridSearcher.load(_index_dir())
             print(f"[voice-shop] index loaded in {time.perf_counter() - t0:.1f}s "
-                  f"({_searcher.n:,} products)", file=sys.stderr)
+                  f"({_searcher.n:,} products)", file=sys.stderr, flush=True)
         return _searcher
 
 
@@ -169,7 +172,7 @@ mcp = FastMCP(
         "citations, rating source, tags, hazards and review snippets (each with review_id)."
     ),
 )
-def rag_search(
+async def rag_search(
     query: str = Field(description="What the user wants, in plain words (e.g. 'streak-free stainless steel cleaner')."),
     filters: RagFilters | None = Field(None, description="Optional metadata filters."),
     k: int = Field(5, ge=1, le=10, description="Number of results."),
@@ -179,8 +182,9 @@ def rag_search(
     t0 = time.perf_counter()
     f = (filters or RagFilters()).model_dump()
     try:
-        s = get_searcher()
-        res = s.search(query, f, k=k, sort=sort)
+        # Blocking work runs in a worker thread so the server's event loop stays responsive.
+        s = await anyio.to_thread.run_sync(get_searcher)
+        res = await anyio.to_thread.run_sync(lambda: s.search(query, f, k=k, sort=sort))
         out = RagSearchOutput(
             query=query, sort=sort, matched=res["matched"],
             dropped_low_relevance=res.get("dropped_low_relevance", 0),
@@ -205,7 +209,7 @@ def rag_search(
         "retail sites, cached for a few minutes, and rate-limited. Every result has a source URL."
     ),
 )
-def web_search(
+async def web_search(
     query: str = Field(description="Search words; include brand and product name to match a catalog item."),
     mode: Literal["shopping", "web"] = Field("shopping", description="'shopping' for prices, 'web' for general info."),
     num: int = Field(5, ge=1, le=10, description="Number of results."),
@@ -214,7 +218,8 @@ def web_search(
     t0 = time.perf_counter()
     args = {"query": query, "mode": mode, "num": num, "restrict_domains": restrict_domains}
     try:
-        res = get_web().search(query, mode=mode, num=num, restrict_domains=restrict_domains)
+        res = await anyio.to_thread.run_sync(
+            lambda: get_web().search(query, mode=mode, num=num, restrict_domains=restrict_domains))
         out = WebSearchOutput(query=query, mode=mode, cached=res["cached"], fetched_at=res["fetched_at"],
                               filtered_out=res["filtered_out"], results=[WebResult(**r) for r in res["results"]])
         _log.write("web.search", args, started=t0, n_results=len(out.results), cache_hit=out.cached,
@@ -235,20 +240,20 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="voice-shop MCP server")
     ap.add_argument("--transport", choices=["stdio", "http"], default=os.getenv("MCP_TRANSPORT", "stdio"))
     ap.add_argument("--port", type=int, default=int(os.getenv("MCP_HTTP_PORT", "8765")))
-    ap.add_argument("--no-warm", action="store_true", help="Don't preload the index at startup.")
+    ap.add_argument("--lazy", action="store_true", help="Load the index on the first rag.search instead of at startup.")
     a = ap.parse_args(argv)
 
-    if not a.no_warm:  # load the index in the background so the first rag.search is fast
-        threading.Thread(target=lambda: _safe_warm(), daemon=True).start()
+    # Load the index BEFORE serving, on the main thread: no request ever waits on a
+    # half-loaded index, and no heavy imports (torch, faiss) run on a side thread.
+    # A client simply waits ~20 s for the server to finish starting.
+    if not a.lazy:
+        try:
+            get_searcher()
+        except Exception as e:  # noqa: BLE001  (web.search still works; rag.search will report the error)
+            print(f"[voice-shop] index not loaded at startup: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+    print(f"[voice-shop] ready ({a.transport})", file=sys.stderr, flush=True)
     if a.transport == "http":
         mcp.settings.port = a.port
         mcp.run(transport="streamable-http")
     else:
         mcp.run(transport="stdio")
-
-
-def _safe_warm() -> None:
-    try:
-        get_searcher()
-    except Exception as e:  # noqa: BLE001
-        print(f"[voice-shop] index not loaded at startup: {e}", file=sys.stderr)

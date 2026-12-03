@@ -160,7 +160,14 @@ class HybridSearcher:
             bad = set(f.exclude_hazards)
             m &= self._haz.map(lambda h: not (h & bad)).to_numpy()
         if f.scent:
-            m &= d["scent"].fillna("").str.contains(re.escape(f.scent), case=False).to_numpy()
+            scent = d["scent"].fillna("")
+            unscented = scent.str.contains(r"unscented|fragrance[- ]free|free (?:&|and) clear|no scent", case=False) \
+                | self._attrs.map(lambda a: "fragrance_free" in a)
+            if f.scent.strip().lower() in ("scented", "any", "any scent", "fragranced"):
+                # "Scented" means it HAS a listed scent; matching the word would also hit "Unscented".
+                m &= ((scent != "") & ~unscented).to_numpy()
+            else:
+                m &= (scent.str.contains(rf"\b{re.escape(f.scent)}", case=False) & ~unscented).to_numpy()
         if f.exclude_doc_ids:
             m &= ~d["doc_id"].isin(f.exclude_doc_ids).to_numpy()
         return m

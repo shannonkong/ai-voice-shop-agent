@@ -13,3 +13,11 @@ data/processed/*
 data/index/
 logs/*
 !logs/.gitkeep
+
+# Local TTS voice models (downloaded, large)
+*.onnx
+*.onnx.json
+models/
+
+# Evaluation: generated synthetic clips are rebuilt by scripts/eval_voice.py (results are kept)
+eval/voice/clips/

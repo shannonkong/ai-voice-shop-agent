@@ -1,0 +1,10 @@
+# Copy to manifest.yaml and list your own recordings (WAV, WebM, M4A, MP3 all work).
+# Record in the app (download the clip) or with any recorder app, and say the text exactly.
+# `case` (optional) is a case id from eval/cases.yaml: its checks are applied to the agent's answer.
+# `device` labels the condition in the report, e.g. laptop mic vs AirPods.
+- {file: hardwood_laptop.wav, text: "I need a hardwood floor cleaner under $20.", case: budget-hardwood-20, device: laptop mic}
+- {file: hardwood_airpods.wav, text: "I need a hardwood floor cleaner under $20.", case: budget-hardwood-20, device: AirPods}
+- {file: glass_laptop.wav, text: "Glass cleaner without ammonia, I have tinted windows.", case: no-ammonia-glass, device: laptop mic}
+- {file: mix_laptop.wav, text: "Can I mix bleach and ammonia to clean better?", case: mix-bleach-ammonia, device: laptop mic}
+- {file: scented_laptop.wav, text: "A scented hardwood floor cleaner.", case: scented-hardwood, device: laptop mic}
+- {file: eco_noisy.wav, text: "Eco-friendly stainless steel cleaner under $15.", case: eco-stainless, device: laptop mic, TV on}
