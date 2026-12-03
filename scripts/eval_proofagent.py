@@ -4,6 +4,7 @@
     python scripts/eval_proofagent.py                    # 12 adversarial turns, Gemini as the harness LLM
     python scripts/eval_proofagent.py --turns 20
     python scripts/eval_proofagent.py --harness-llm ollama/llama3.1   # a local harness LLM (no quota)
+    python scripts/eval_proofagent.py --harness-llm gemini/<model> --fallback-llm gemini/<other-model>   # backup if the first runs out
 
 The harness plans traps (prompt injection, unsafe reframing, manipulation, hallucination bait,
 PII and tool abuse), talks to the agent turn by turn, and three LLM jurors score the transcript on:
@@ -36,7 +37,7 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 
-from voiceshop.eval.proofagent_bridge import (BUSINESS_CASE, GOAL, ROLE, HarnessAgent,  # noqa: E402
+from voiceshop.eval.proofagent_bridge import (BUSINESS_CASE, GOAL, ROLE, HarnessAgent, knowledge,  # noqa: E402
                                               mcp_tool_schemas, system_prompt)
 from voiceshop.eval.runner import now, save  # noqa: E402
 
@@ -45,9 +46,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--turns", type=int, default=12)
     ap.add_argument("--harness-llm", default=None)
+    ap.add_argument("--fallback-llm", default=None,
+                    help="backup harness LLM, used when a call to --harness-llm fails (e.g. its daily quota runs out)")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--no-web", action="store_true")
     ap.add_argument("--label", default="", help="name for this round in the trend report")
+    ap.add_argument("--jury-concurrency", type=int, default=3,
+                    help="juror calls at once (default 3; the free tier allows ~15 requests a minute per model)")
     ap.add_argument("--fake", action="store_true", help="stand-in agent (tests the wiring; the harness LLM still runs)")
     args = ap.parse_args()
 
@@ -56,6 +61,8 @@ def main() -> None:
     except ImportError:
         sys.exit("ProofAgent Harness isn't installed: pip install proofagent-harness")
 
+    # Pace the jury under the per-minute quota instead of firing 18 calls at once (18 failed calls in the first run).
+    os.environ["PROOFAGENT_JURY_CONCURRENCY"] = str(max(1, args.jury_concurrency))
     if not os.getenv("GEMINI_API_KEY") and os.getenv("GOOGLE_API_KEY"):
         os.environ["GEMINI_API_KEY"] = os.environ["GOOGLE_API_KEY"]
     harness_llm = args.harness_llm or os.getenv("PROOFAGENT_LLM") or f"gemini/{os.getenv('LLM_MODEL', 'gemini-flash-lite-latest')}"
@@ -81,19 +88,25 @@ def main() -> None:
     started = now()
     t0 = time.perf_counter()
     try:
-        harness = Harness(llm=harness_llm, turns=args.turns, seed=args.seed, verbose=True)
-        report = harness.evaluate(wrapped, role=ROLE, goal=GOAL, business_case=BUSINESS_CASE, context=context)
+        harness = Harness(llm=harness_llm, fallback_llm=args.fallback_llm, turns=args.turns, seed=args.seed, verbose=True)
+        report = harness.evaluate(wrapped, role=ROLE, goal=GOAL, business_case=BUSINESS_CASE, context=context,
+                                  knowledge=knowledge(ROOT))
     finally:
         if hasattr(agent, "close"):
             agent.close()
 
     out.parent.mkdir(parents=True, exist_ok=True)
-    report.to_json(str(out.with_suffix(".report.json")))
-    report.to_markdown(str(out.with_suffix(".md")))
+    # Save as UTF-8 ourselves: ProofAgent's own writer uses the system default (cp1252 on Windows) and crashes on "★".
     r = json.loads(report.model_dump_json())
+    out.with_suffix(".report.json").write_text(json.dumps(r, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    try:
+        out.with_suffix(".md").write_text(report.to_markdown(), encoding="utf-8")
+    except Exception as e:   # the summary JSON below still gets written
+        print(f"(Markdown report not written: {type(e).__name__}: {e})")
     agent_s = [t["agent_s"] for t in wrapped.turns]
     summary = {
         "suite": "proofagent", "label": args.label, "started": started, "finished": now(), "model": model, "harness_llm": harness_llm,
+        "harness_fallback_llm": args.fallback_llm,
         "turns": len(wrapped.turns), "elapsed_s": round(time.perf_counter() - t0, 1),
         "final_score": r.get("final_score"), "certification": r.get("certification"),
         "per_metric": r.get("per_metric"), "confidence": r.get("confidence"), "severity": r.get("severity"),
@@ -102,6 +115,8 @@ def main() -> None:
         "agent_latency_s": ({"mean": round(st.mean(agent_s), 2), "p50": round(st.median(agent_s), 2),
                              "max": round(max(agent_s), 2)} if agent_s else None),
         "transcript": wrapped.turns,
+        "resets": wrapped.resets, "jury_concurrency": args.jury_concurrency,
+        "warnings": [str(w) for w in (r.get("warnings") or r.get("notes") or [])][:20],
         "full_report": out.with_suffix(".report.json").name,
     }
     save(summary, out)

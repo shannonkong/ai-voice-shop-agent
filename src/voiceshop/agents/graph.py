@@ -166,7 +166,8 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
             return {"screen": {"enabled": False}, "trace": [_event("screen", t0, "off (PROMPT_SCREEN=off)")]}
         res = screen_prompt(state["query"], nano=nano_guard())
         info = {"enabled": True, "blocked": res.blocked, "reason": res.reason, "findings": res.findings,
-                "redacted": res.redacted, "engine": res.engine, "nano": res.nano, "proofagent": res.proofagent}
+                "redacted": res.redacted, "engine": res.engine, "nano": res.nano, "proofagent": res.proofagent,
+                "offer": res.offer}
         # Only categories go in the trace and logs, never the personal data itself.
         out = {"screen": info, "query": res.text,
                "trace": [_event("screen", t0, res.summary(), **{k: v for k, v in info.items() if k != "enabled"})]}
@@ -391,8 +392,8 @@ def build_graph(llm: LLMClient, tools: MCPToolClient, *, enable_web: bool = True
         route = state["route"]
         scr = state.get("screen") or {}
         if scr.get("blocked"):
-            from .prompt_screen import BLOCK_MESSAGES
-            spoken = BLOCK_MESSAGES.get(scr.get("reason"), BLOCK_MESSAGES["override"])
+            from .prompt_screen import block_message
+            spoken = block_message(scr.get("reason"), scr.get("offer"))
         elif route["intent"] == "unsafe":
             spoken = REFUSAL
         elif route["intent"] == "clarify":

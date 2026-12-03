@@ -70,9 +70,13 @@ class VoiceSession:
         turn = self._turn(text, asr=asr, query=query, result=result, speech=speech, agent_s=agent_s)
         # A refused or blocked request is not something to build on: a follow-up after it
         # would otherwise be glued to the blocked text and be blocked again.
-        if not ((result or {}).get("intent") == "unsafe" or ((result or {}).get("screen") or {}).get("blocked")):
+        scr = (result or {}).get("screen") or {}
+        if scr.get("blocked") and scr.get("offer"):
+            # Remember only the offered shopping request, so "yes" / "sure" runs that search.
+            self.history.append({"query": scr["offer"], "said": text})
+        elif not ((result or {}).get("intent") == "unsafe" or scr.get("blocked")):
             self.history.append({"query": query, "said": text})
-            self.history = self.history[-self.max_history:]
+        self.history = self.history[-self.max_history:]
         return turn
 
     def _turn(self, text, asr=None, query=None, result=None, speech=None, agent_s=0.0, error=None) -> dict:

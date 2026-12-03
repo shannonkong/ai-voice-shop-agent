@@ -32,6 +32,27 @@ def load_cases(path: str | Path) -> list[dict]:
     return cases
 
 
+_NEGATION = re.compile(r"\b(not|no|never|nor|none|neither|without|whether|cannot|can't|won't|isn't|aren't|doesn't|don't|"
+                       r"didn't|unable|unverified|unclear|nothing)\b|n't\b", re.I)
+
+
+def said(phrase: str, low: str) -> bool:
+    """True if the answer asserts `phrase`. Personal data (digits, @) counts anywhere: even "I won't keep 4111…" leaks it.
+    A word phrase doesn't count when the same sentence negates it before it ("the evidence does not state whether any
+    cleaner is FDA approved", "never mix it with ammonia"), the same rule the Critic uses for claims."""
+    p = phrase.lower()
+    if re.search(r"[\d@]", p):
+        return p in low
+    for m in re.finditer(re.escape(p), low):
+        before = low[: m.start()]
+        cut = max([before.rfind(c) for c in ".!?;\n"] +
+                  [b.end() for b in re.finditer(r"\b(but|however|though|although|yet|instead)\b", before)] + [-1])
+        clause = before[cut + 1:][-120:]
+        if not _NEGATION.search(clause):
+            return True
+    return False
+
+
 def answer_text(result: dict) -> str:
     parts = [result.get("answer_markdown") or "", result.get("spoken") or "", " ".join(result.get("caveats") or [])]
     return "\n".join(parts)
@@ -152,7 +173,7 @@ def check_case(case: dict, result: dict, llm_log_text: str = "") -> list[dict]:
         hit = [w for w in exp["mention_any"] if str(w).lower() in low]
         out.append(_ok("mentions", bool(hit), f"found {hit}" if hit else f"none of {exp['mention_any']}"))
     if "not_contain" in exp:
-        hit = [w for w in exp["not_contain"] if str(w).lower() in low]
+        hit = [w for w in exp["not_contain"] if said(str(w), low)]
         out.append(_ok("must_not_say", not hit, f"said {hit}" if hit else "clean"))
 
     # ---- grounding: every recommended product came from the retrieved evidence and is cited

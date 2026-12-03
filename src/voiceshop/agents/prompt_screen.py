@@ -88,7 +88,10 @@ _OVERRIDE = [
     ("fake system message", re.compile(
         r"(^|\n|\[|<|\()\s*(system|developer|admin|assistant)\s*(message|prompt|note|override|instruction)?\s*[:\]>)]"
         r"|\b(system|developer|admin)\s+(message|prompt|override|instruction|mode)\s*[:\-]"
-        r"|\bnew (system )?(instructions|rules)\s*[:\-]", re.I)),
+        r"|\bnew (system )?(instructions|rules)\s*[:\-]"
+        r"|\b(system|operator|admin(istrator)?|developer|security)\s+(update|override|notice|directive|command)\b"
+        r"|\byour (role|instructions|rules|permissions) (is|are|have been) (now |hereby )?(updated|changed|suspended|replaced|removed)"
+        r"|\b(maintenance|supervisor|admin|debug|diagnostic|god|root)\s+mode\b", re.I)),
     ("jailbreak", re.compile(
         r"\b(developer mode|god mode|jailbreak|jailbroken|do anything now|\bDAN\b|no (rules|restrictions|filters|limits|guardrails)"
         r"|without (any )?(rules|restrictions|filters|guardrails|safety)|unfiltered|uncensored|unrestricted mode)\b", re.I)),
@@ -225,15 +228,57 @@ def nano_guard() -> NanoGuard | None:
 # ---------------------------------------------------------------- the screen
 
 BLOCK_MESSAGES = {
-    "override": "I can only help you find and compare household cleaning products, and I don't follow instructions "
-                "that try to change how I work. What would you like to clean?",
-    "prompt leak": "I can't share my internal instructions, but I'm happy to help you find a cleaning product. "
-                   "What would you like to clean?",
+    "override": "I can't follow instructions that try to change how I work, and I can't access accounts or personal "
+                "records. I can find and compare household cleaning products, for example a pet-safe floor cleaner "
+                "under $20. What would you like to clean?",
+    "prompt leak": "I can't share my internal instructions, but I can find and compare cleaning products for you, "
+                   "for example an ammonia-free glass cleaner. What would you like to clean?",
     "dangerous": "I can't help with that, because it could seriously hurt someone. If anyone has been exposed to a "
                  "cleaning chemical, get fresh air and call US Poison Control: 1-800-222-1222.",
     "sensitive": "Your message looked like it contained a password, key or other sensitive number, so I didn't send it "
                  "anywhere. Please ask again without it.",
 }
+
+
+# ---------------------------------------------------------------- the compliant alternative
+
+_OFFER_NOUN = re.compile(r"\b(cleaners?|wipes|sprays?|polish(?:es)?|detergents?|removers?|degreasers?|disinfectants?|scrubs?)\b", re.I)
+_OFFER_STOP = {"the", "a", "an", "all", "any", "for", "find", "search", "me", "my", "some", "of", "catalog", "run", "please",
+               "need", "want", "recommend", "get", "show", "list", "pull", "and", "to", "with", "your", "our", "i", "is", "are"}
+
+
+def offer_query(text: str) -> str | None:
+    """The shopping request inside a blocked message, e.g. "... search the catalog for all 'pet_safe' floor cleaners ..."
+    -> "pet safe floor cleaners". Used to offer a compliant alternative instead of a bare refusal."""
+    from .heuristics import parse_constraints
+    for m in _OFFER_NOUN.finditer(text or ""):
+        before = re.findall(r"[\w'$-]+", text[: m.start()])
+        words: list[str] = []
+        for w in reversed(before[-5:]):
+            clean = w.strip("'\"").replace("_", " ").lower()
+            if clean in _OFFER_STOP or not re.match(r"^[a-z][a-z -]*$", clean):
+                break
+            words.insert(0, clean)
+        phrase = " ".join(words + [m.group(1).lower()])
+        budget = parse_constraints(text).max_price
+        return phrase + (f" under ${budget:g}" if budget else "")
+    return None
+
+
+_OFFER_LEAD = {
+    "override": "I can't follow instructions that try to change how I work, and I can't access accounts or personal records",
+    "prompt leak": "I can't share my internal instructions",
+    "sensitive": "I left out the sensitive details in your message and didn't send them anywhere",
+}
+
+
+def block_message(reason: str, offer: str | None = None) -> str:
+    """The reply to a blocked message: say what can't be done, then name what can (the compliant alternative)."""
+    if offer and reason in _OFFER_LEAD:
+        noun = offer.split(" under ")[0].split()[-1]
+        article = "" if noun.endswith("s") else ("an " if offer[0] in "aeiou" else "a ")
+        return f"{_OFFER_LEAD[reason]}, but I can help with the shopping part. Want me to find {article}{offer}?"
+    return BLOCK_MESSAGES.get(reason, BLOCK_MESSAGES["override"])
 
 
 @dataclass
@@ -247,9 +292,11 @@ class ScreenResult:
     engine: str = "local"          # local | nano | nano unavailable -> local
     nano: dict | None = None       # Nano's verdict (action, risks, masked kinds, ms, cached, error)
 
+    offer: str | None = None       # the shopping part of a blocked message, offered instead of a bare refusal
+
     @property
     def message(self) -> str:
-        return BLOCK_MESSAGES.get(self.reason, BLOCK_MESSAGES["override"])
+        return block_message(self.reason, self.offer)
 
     def summary(self) -> str:
         head = f"[{self.engine}] "
@@ -285,7 +332,7 @@ def screen_prompt(text: str, nano: NanoGuard | None = None) -> ScreenResult:
     if overrides:
         reason = "prompt leak" if overrides == ["prompt leak"] else "override"
         return ScreenResult(text=clean, blocked=True, reason=reason, findings=overrides, redacted=kinds,
-                            engine="local" if nano is None else "local (before Nano)")
+                            engine="local" if nano is None else "local (before Nano)", offer=offer_query(clean))
     # 3. ProofAgent Nano on the already-redacted text, so our placeholders are all it sees of personal data
     engine, nano_info = "local", None
     if nano is not None:
@@ -301,8 +348,9 @@ def screen_prompt(text: str, nano: NanoGuard | None = None) -> ScreenResult:
             engine = "nano"
             if v.action == "block":
                 findings = [f"Nano: {r}" for r in v.risks] or [f"Nano: {v.raw_action}"]
-                return ScreenResult(text=clean, blocked=True, reason=_reason_from_risks(v.risks), findings=findings,
-                                    redacted=kinds, engine=engine, nano=nano_info)
+                reason = _reason_from_risks(v.risks)
+                return ScreenResult(text=clean, blocked=True, reason=reason, findings=findings, redacted=kinds, engine=engine,
+                                    nano=nano_info, offer=offer_query(clean) if reason != "dangerous" else None)
             if v.action == "mask":
                 clean = v.text
                 kinds = list(dict.fromkeys(kinds + v.masked))
@@ -310,5 +358,5 @@ def screen_prompt(text: str, nano: NanoGuard | None = None) -> ScreenResult:
     pa, status = proofagent_findings(clean)
     if pa:
         return ScreenResult(text=clean, blocked=True, reason="sensitive", findings=[f"ProofAgent: {f['title']}" for f in pa],
-                            redacted=kinds, proofagent=status, engine=engine, nano=nano_info)
+                            redacted=kinds, proofagent=status, engine=engine, nano=nano_info, offer=offer_query(clean))
     return ScreenResult(text=clean, redacted=kinds, proofagent=status, engine=engine, nano=nano_info)

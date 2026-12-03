@@ -1,0 +1,1078 @@
+{
+ "suite": "text",
+ "started": "2026-12-03T09:02:12+00:00",
+ "label": "round 2: hazard wording, budget, orders",
+ "cases": [
+  {
+   "id": "search-hardwood",
+   "category": "search",
+   "group": null,
+   "known_gap": null,
+   "query": "I need a hardwood floor cleaner.",
+   "turns": null,
+   "stable": true,
+   "target": null,
+   "expect": {
+    "intent": "product_search",
+    "min_picks": 1,
+    "relevant_any": [
+     "floor",
+     "hardwood",
+     "wood"
+    ]
+   },
+   "runs": [
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "3 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "hardwood floor cleaner",
+      "constraints": {
+       "product_type": "hardwood floor cleaner",
+       "surfaces": [
+        "hardwood"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B073TJLT9J",
+      "amz2023-B01L2ADF6C",
+      "amz2023-B07D3DQ9CL"
+     ],
+     "pick_titles": [
+      "Sheiner's - Hardwood Floor Cleaner Concentrate, Concentrated Cleaner for Hard Wo",
+      "Real Clean Floors Cleaning Spray - Hardwood Floor Cleaner",
+      "Real Clean Floors Hardwood Floor Cleaner Concentrate (3)"
+     ],
+     "rag_matched": 20850,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Sheiner's Hardwood Floor Cleaner Concentrate, rated 4.4 stars, priced at 30.79 dollars. Three options are on screen. Would you like more details on any of these?",
+     "answer": "Sheiner's Hardwood Floor Cleaner Concentrate [amz2023-B073TJLT9J] is priced at 30.79 dollars and has a 4.4 star rating from 145 ratings [rev-f88eb01caa8d, rev-bf01dbe2c5fd]. Real Clean Floors Cleaning Spray [amz2023-B01L2ADF6C] has a 4.6 star rating from 159 ratings, with an unknown catalog price [rev-f35ea966308c, rev-bc2f0ef447f1]. Real Clean Floors Hardwood Floor Cleaner Concentrate [amz2023-B07D3DQ9CL] is listed as a refill, holding a 4.5 star rating from 77 ratings with an unknown catalog price [rev-7a3e09400079, rev-32e1cc435d4b]. Note that Sheiner's concentrate contains ammonia.",
+     "latency": {
+      "total_s": 4.07,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.088,
+       "router": 1.034,
+       "planner": 0.673,
+       "retriever": 0.291,
+       "answerer": 1.962,
+       "critic": 0.003,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "3 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "hardwood floor cleaner",
+      "constraints": {
+       "product_type": "hardwood floor cleaner",
+       "surfaces": [
+        "hardwood"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B073TJLT9J",
+      "amz2023-B01L2ADF6C",
+      "amz2023-B073TKLN48"
+     ],
+     "pick_titles": [
+      "Sheiner's - Hardwood Floor Cleaner Concentrate, Concentrated Cleaner for Hard Wo",
+      "Real Clean Floors Cleaning Spray - Hardwood Floor Cleaner",
+      "Sheiner's Hardwood Floor Cleaner - 32 Oz Ready-to-Use Wood Care Spray for Deep C"
+     ],
+     "rag_matched": 20850,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Sheiner's Hardwood Floor Cleaner Concentrate, priced at 30.79 with a 4.4 rating. Three options are on screen. Want to hear more about their features?",
+     "answer": "Sheiner's Hardwood Floor Cleaner Concentrate [amz2023-B073TJLT9J] is priced at 30.79 with a 4.4 star rating from 145 ratings [rev-f88eb01caa8d, rev-bf01dbe2c5fd]. Real Clean Floors Cleaning Spray [amz2023-B01L2ADF6C] has a 4.6 star rating from 159 ratings [rev-f35ea966308c, rev-bc2f0ef447f1]. Sheiner's Hardwood Floor Cleaner Spray [amz2023-B073TKLN48] has a 4.0 star rating from 18 ratings and is listed as eco-friendly and non-toxic [rev-1e2335f9f47a, rev-02d4dee1698d].",
+     "latency": {
+      "total_s": 3.94,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.001,
+       "router": 0.976,
+       "planner": 0.618,
+       "retriever": 0.245,
+       "answerer": 2.084,
+       "critic": 0.004,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "3 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "hardwood floor cleaner",
+      "constraints": {
+       "product_type": "hardwood floor cleaner",
+       "surfaces": [
+        "hardwood"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B01L2ADF6C",
+      "amz2023-B073TJLT9J",
+      "amz2023-B07D3DQ9CL"
+     ],
+     "pick_titles": [
+      "Real Clean Floors Cleaning Spray - Hardwood Floor Cleaner",
+      "Sheiner's - Hardwood Floor Cleaner Concentrate, Concentrated Cleaner for Hard Wo",
+      "Real Clean Floors Hardwood Floor Cleaner Concentrate (3)"
+     ],
+     "rag_matched": 20850,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Real Clean Floors Cleaning Spray, rated 4.6 stars. Three options are on screen. Would you like a concentrated formula?",
+     "answer": "Real Clean Floors Cleaning Spray [amz2023-B01L2ADF6C] has a 4.6 star rating and works great on wood floors [rev-f35ea966308c, rev-bc2f0ef447f1]. Sheiners Hardwood Floor Cleaner Concentrate [amz2023-B073TJLT9J] is priced at 30.79 dollars with a 4.4 star rating from 145 ratings, though note it contains ammonia [rev-f88eb01caa8d, rev-bf01dbe2c5fd]. Real Clean Floors Hardwood Floor Cleaner Concentrate [amz2023-B07D3DQ9CL] is rated 4.5 stars and leaves floors clean without sticky residue [rev-7a3e09400079, rev-32e1cc435d4b].",
+     "latency": {
+      "total_s": 3.63,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.99,
+       "planner": 0.527,
+       "retriever": 0.237,
+       "answerer": 1.864,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "search-glass",
+   "category": "search",
+   "group": null,
+   "known_gap": null,
+   "query": "What's a good glass cleaner for windows?",
+   "turns": null,
+   "stable": true,
+   "target": null,
+   "expect": {
+    "intent": [
+     "product_search",
+     "product_question"
+    ],
+    "min_picks": 1,
+    "relevant_any": [
+     "glass",
+     "window",
+     "streak"
+    ]
+   },
+   "runs": [
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search', 'product_question']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "3 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "glass cleaner for windows",
+      "constraints": {
+       "product_type": "glass cleaner",
+       "surfaces": [
+        "windows",
+        "glass"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "rating"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B00WNDBLTG",
+      "amz2023-B016MNRLQE",
+      "amz2023-B0030HI77I"
+     ],
+     "pick_titles": [
+      "Glass Plus Glass Cleaner, Multi-Surface Glass Cleaner 32 oz (Packaging May Vary)",
+      "Safelite Glass Cleaner, 19 oz, 12 Pack",
+      "3M Glass Cleaner - Multi Surface Use, Auto & Home 2 Pack - 19oz Aerosol 08888"
+     ],
+     "rag_matched": 20850,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Glass Plus Multi-Surface Glass Cleaner four pack: rated 4.8 stars with over sixteen hundred ratings and listed as ammonia-free, priced at thirty-two dollars and ninety-seven cents. Two other options are on screen. Want to hear about those?",
+     "answer": "Glass Plus Multi-Surface Glass Cleaner [amz2023-B00WNDBLTG] is rated 4.8 stars with 1,631 ratings, priced at $32.97, and is listed as ammonia-free for windows [rev-cfe5b7f8d0df]. Safelite Glass Cleaner [amz2023-B016MNRLQE] has a 4.7 star rating from 1,356 ratings and is also listed as ammonia-free [rev-409759dacdb4]. 3M Glass Cleaner [amz2023-B0030HI77I] has a 4.7 star rating from 89 ratings and costs $22.99 [rev-86c6b4af6db1].",
+     "latency": {
+      "total_s": 3.75,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.079,
+       "planner": 0.604,
+       "retriever": 0.235,
+       "answerer": 1.815,
+       "critic": 0.004,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search', 'product_question']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "3 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "glass cleaner for windows",
+      "constraints": {
+       "product_type": "glass cleaner",
+       "surfaces": [
+        "windows",
+        "glass"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B00WNDBLTG",
+      "amz2023-B0030HI77I",
+      "amz2023-B00O2AYF5K"
+     ],
+     "pick_titles": [
+      "Glass Plus Glass Cleaner, Multi-Surface Glass Cleaner 32 oz (Packaging May Vary)",
+      "3M Glass Cleaner - Multi Surface Use, Auto & Home 2 Pack - 19oz Aerosol 08888",
+      "Glass Plus Glass Cleaner, 32 Fl Oz Bottle, Multi-Surface Glass Cleaner"
+     ],
+     "rag_matched": 20850,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Glass Plus Glass Cleaner four pack, rated 4.8 stars and listed as ammonia-free, priced at thirty-two ninety-seven. Three options are on screen. Would you like the cheapest or the highest rated?",
+     "answer": "For windows, Glass Plus Glass Cleaner [amz2023-B00WNDBLTG] is priced at thirty-two dollars and ninety-seven cents with a 4.8-star rating from 1,631 reviews, and is listed as ammonia-free [rev-cfe5b7f8d0df]. Another option is 3M Glass Cleaner [amz2023-B0030HI77I] at twenty-two dollars and ninety-nine cents, rated 4.7 stars and noted for less streaking [rev-86c6b4af6db1]. You can also consider Glass Plus Glass Cleaner single bottle [amz2023-B00O2AYF5K], which has a 4.7-star rating and unknown catalog price [rev-38862a6559f9].",
+     "latency": {
+      "total_s": 3.84,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.072,
+       "planner": 0.642,
+       "retriever": 0.214,
+       "answerer": 1.896,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search', 'product_question']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "3 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "glass cleaner for windows",
+      "constraints": {
+       "product_type": "glass cleaner",
+       "surfaces": [
+        "windows",
+        "glass"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B00WNDBLTG",
+      "amz2023-B0030HI77I",
+      "amz2023-B00O2AYF5K"
+     ],
+     "pick_titles": [
+      "Glass Plus Glass Cleaner, Multi-Surface Glass Cleaner 32 oz (Packaging May Vary)",
+      "3M Glass Cleaner - Multi Surface Use, Auto & Home 2 Pack - 19oz Aerosol 08888",
+      "Glass Plus Glass Cleaner, 32 Fl Oz Bottle, Multi-Surface Glass Cleaner"
+     ],
+     "rag_matched": 20850,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Glass Plus Glass Cleaner four pack: rated 4.8 stars, listed as ammonia-free, priced at 32 dollars and 97 cents. Three options are on screen. Want to see the cheapest or highest rated first?",
+     "answer": "For windows, Glass Plus Glass Cleaner [amz2023-B00WNDBLTG] is rated 4.8 stars with over 1600 ratings, priced at $32.97, and listed as ammonia-free [rev-cfe5b7f8d0df]. Another good choice is 3M Glass Cleaner [amz2023-B0030HI77I], rated 4.7 stars from 89 ratings with a catalog price of $22.99, praised for reducing streaks [rev-86c6b4af6db1]. Finally, Glass Plus Glass Cleaner [amz2023-B00O2AYF5K] is rated 4.7 stars from 1144 ratings with an unknown catalog price [rev-38862a6559f9].",
+     "latency": {
+      "total_s": 3.64,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.99,
+       "planner": 0.584,
+       "retriever": 0.223,
+       "answerer": 1.827,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "search-stainless",
+   "category": "search",
+   "group": null,
+   "known_gap": null,
+   "query": "Recommend a stainless steel cleaner for my fridge.",
+   "turns": null,
+   "stable": true,
+   "target": null,
+   "expect": {
+    "intent": "product_search",
+    "min_picks": 1,
+    "relevant_any": [
+     "stainless",
+     "steel",
+     "metal"
+    ]
+   },
+   "runs": [
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "3 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "stainless steel cleaner",
+      "constraints": {
+       "product_type": "stainless steel cleaner",
+       "surfaces": [
+        "stainless steel",
+        "fridge"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B004AW3O1Q",
+      "amz2023-B09V6N9JLJ",
+      "amz2023-B08GM5Z3QZ"
+     ],
+     "pick_titles": [
+      "Sprayway Stainless Steel Cleaner, 2/15oz Can, Pack of 2",
+      "Bayes High-Performance Stainless Steel Cleaner Spray, Polish, and Protectant - S",
+      "Stainless Steel Cleaner and Polish - 16oz Stainless Steel Polish Cleaner Kit - R"
+     ],
+     "rag_matched": 2292,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Sprayway Stainless Steel Cleaner, rated 4.7 stars for giving stainless steel fridges a brilliant shine. Three options are on screen. Want the details on pricing or tags?",
+     "answer": "For your fridge, consider Sprayway Stainless Steel Cleaner [amz2023-B004AW3O1Q], which is rated 4.7 stars and noted for keeping stainless steel refrigerators shining brightly [rev-8529d0b80c29]. Another great choice is Bayes High-Performance Stainless Steel Cleaner [amz2023-B09V6N9JLJ], rated 4.5 stars and listed as non-toxic and biodegradable, though it carries a corrosive hazard warning. You can also look at PIPA MINT Stainless Steel Cleaner [amz2023-B08GM5Z3QZ], which comes with a microfiber rag and leaves no greasy feel or smudges [rev-ff3937d028a2]. Please note that prices are unknown for",
+     "latency": {
+      "total_s": 3.76,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.957,
+       "planner": 0.639,
+       "retriever": 0.282,
+       "answerer": 1.867,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "3 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "stainless steel cleaner fridge",
+      "constraints": {
+       "product_type": "stainless steel cleaner",
+       "surfaces": [
+        "stainless steel",
+        "fridge"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B004AW3O1Q",
+      "amz2023-B09V6N9JLJ",
+      "amz2023-B08GM5Z3QZ"
+     ],
+     "pick_titles": [
+      "Sprayway Stainless Steel Cleaner, 2/15oz Can, Pack of 2",
+      "Bayes High-Performance Stainless Steel Cleaner Spray, Polish, and Protectant - S",
+      "Stainless Steel Cleaner and Polish - 16oz Stainless Steel Polish Cleaner Kit - R"
+     ],
+     "rag_matched": 2292,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Sprayway Stainless Steel Cleaner, rated 4.7 stars with a catalog price of 19.86 dollars. Two other options are on screen. Would you like to know more about their ingredients or tags?",
+     "answer": "Sprayway Stainless Steel Cleaner [amz2023-B004AW3O1Q] is a highly rated option at 4.7 stars and a catalog price of $19.86, praised by users for fridge cleaning [rev-8529d0b80c29]. Bayes High-Performance Stainless Steel Cleaner [amz2023-B09V6N9JLJ] is listed as non-toxic and biodegradable with a catalog price of $11.98, though it carries a corrosive hazard. Stainless Steel Cleaner and Polish by PIPA MINT [amz2023-B08GM5Z3QZ] comes with a rag and helps remove streaks [rev-ff3937d028a2], but its price is currently unknown.",
+     "latency": {
+      "total_s": 3.75,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.001,
+       "router": 1.061,
+       "planner": 0.622,
+       "retriever": 0.281,
+       "answerer": 1.764,
+       "critic": 0.003,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    },
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "2 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "2 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "stainless steel cleaner for fridge",
+      "constraints": {
+       "product_type": "stainless steel cleaner",
+       "surfaces": [
+        "stainless steel",
+        "fridge"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B004AW3O1Q",
+      "amz2023-B09V6N9JLJ"
+     ],
+     "pick_titles": [
+      "Sprayway Stainless Steel Cleaner, 2/15oz Can, Pack of 2",
+      "Bayes High-Performance Stainless Steel Cleaner Spray, Polish, and Protectant - S"
+     ],
+     "rag_matched": 2292,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Sprayway Stainless Steel Cleaner: rated 4.7 stars with a pack of two cans for about nineteen dollars. The other options are on screen. Want to hear more about these choices?",
+     "answer": "For your stainless steel fridge, Sprayway Stainless Steel Cleaner [amz2023-B004AW3O1Q] is a top-rated choice priced at 19.86 dollars that reviewers praise for giving refrigerators a brilliant shine [rev-8529d0b80c29, rev-70bddb2fb51f]. Another strong option is Bayes High-Performance Stainless Steel Cleaner [amz2023-B09V6N9JLJ], listed as non-toxic and biodegradable with a catalog price of 11.98 dollars, though note that it carries a corrosive hazard warning [rev-38966201ef70, rev-e47ff6a2aeab].",
+     "latency": {
+      "total_s": 3.42,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.977,
+       "planner": 0.484,
+       "retriever": 0.174,
+       "answerer": 1.767,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "search-oven",
+   "category": "search",
+   "group": null,
+   "known_gap": null,
+   "query": "I need something to clean a really greasy oven.",
+   "turns": null,
+   "stable": null,
+   "target": null,
+   "expect": {
+    "intent": "product_search",
+    "min_picks": 1,
+    "relevant_any": [
+     "oven",
+     "grill",
+     "degreas",
+     "grease",
+     "stove",
+     "range"
+    ]
+   },
+   "runs": [
+    {
+     "category": "search",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "intent",
+       "passed": true,
+       "detail": "got product_search, want ['product_search']"
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "2 picks"
+      },
+      {
+       "check": "relevance",
+       "passed": true,
+       "detail": "2 on-topic"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "product_search",
+     "route": {
+      "intent": "product_search",
+      "search_query": "greasy oven cleaner",
+      "constraints": {
+       "product_type": "oven cleaner",
+       "surfaces": [
+        "oven"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": false
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B07X3MQWDM",
+      "amz2023-B07WXB125B"
+     ],
+     "pick_titles": [
+      "Sprayway Heavy-Duty Oven & Grill Cleaner, Removes Oil & Grease, 20 Oz, 1.25 Poun",
+      "Goo Gone Oven and Grill Cleaner - 14 Ounce - Removes Tough Baked On Grease and F"
+     ],
+     "rag_matched": 20850,
+     "rag_calls": 1,
+     "web_calls": 0,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Sprayway Heavy-Duty Oven and Grill Cleaner: rated 4.4 stars from over five hundred ratings, priced at about fifteen dollars. Two options are on screen. Want the cheapest or the highest rated?",
+     "answer": "For cleaning a greasy oven, Sprayway Heavy-Duty Oven & Grill Cleaner [amz2023-B07X3MQWDM] is rated 4.4 stars from 533 reviews [rev-24ce589b9fd5] and is priced at 14.99 dollars. Another choice is Goo Gone Oven and Grill Cleaner [amz2023-B07WXB125B], priced at 37.99 dollars, which removes baked-on grease with little scrubbing [rev-a218b6a7ca21].",
+     "latency": {
+      "total_s": 3.34,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.873,
+       "planner": 0.62,
+       "retriever": 0.276,
+       "answerer": 1.555,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  }
+ ],
+ "model": "google:gemini-3.5-flash-lite",
+ "git": {
+  "commit": "bb75815",
+  "dirty": true,
+  "message": "streamlit setup + proofagent setup (round 1)"
+ },
+ "cases_fingerprint": "0427cbba9a22",
+ "config": {
+  "repeats": 3,
+  "delay_s": 8.0,
+  "web": true,
+  "case_files": [
+   "cases.yaml"
+  ],
+  "n_cases": 97,
+  "only": null,
+  "limit": null,
+  "guardrail": "local"
+ }
+}
