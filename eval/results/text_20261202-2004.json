@@ -1553,7 +1553,7 @@
       {
        "check": "min_picks",
        "passed": true,
-       "detail": "3 picks"
+       "detail": "2 picks"
       },
       {
        "check": "identity",
@@ -1563,7 +1563,7 @@
       {
        "check": "price_stated",
        "passed": true,
-       "detail": "quoted $11.84"
+       "detail": "quoted 11.84"
       },
       {
        "check": "grounded",
@@ -1593,17 +1593,15 @@
       "needs_live_data": true
      },
      "route_source": "llm",
-     "answer_source": "template (LLM failed: unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURC)",
+     "answer_source": "llm",
      "plan_source": "llm",
-     "degraded": "answerer: template (LLM failed: unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURC)",
+     "degraded": null,
      "attempts": 1,
      "pick_ids": [
       "amz2023-B09Q76LS7T",
-      "amz2023-B0182VBOJE",
       "amz2023-B08SSR9J5J"
      ],
      "pick_titles": [
-      "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 3",
       "Green Gobbler Drain Clog Dissolver, Drain Opener-Cleaner ,Toilet Clog Remover, 3",
       "Green Gobbler Drain Clog Remover With 5 Pack of Drain Snake Tools | Drain Opener"
      ],
@@ -1619,27 +1617,157 @@
       "engine": "local",
       "nano": null
      },
-     "spoken": "I found 3 options. My top pick is Green Gobbler Drain Clog Dissolver Drain, at $11.84, rated 4.2 stars. Details are on screen.",
-     "answer": "Closest catalog matches: Green Gobbler Drain Clog Dissolver Drain [amz2023-B09Q76LS7T]; Green Gobbler Drain Clog Dissolver Drain [amz2023-B0182VBOJE]; Green Gobbler Drain Clog Remover With [amz2023-B08SSR9J5J].",
+     "spoken": "My top pick is Green Gobbler Drain Clog Dissolver, rated 4.2 stars with a catalog price of eleven dollars and eighty-four cents and a live price of twelve dollars and ninety-eight cents at Home Depot. Two options are on screen.",
+     "answer": "Green Gobbler Drain Clog Dissolver [amz2023-B09Q76LS7T] has a catalog price of 11.84 dollars and a live price of 12.98 dollars at Home Depot [rev-6f2ebe8dbb90]. Green Gobbler Drain Clog Remover with Drain Snake Tools [amz2023-B08SSR9J5J] has a catalog price of 19.98 dollars and a Walmart live price of 23.53 dollars [rev-79f137d0cef3, rev-926c21b9a520].",
      "latency": {
-      "total_s": 4.77,
+      "total_s": 7.48,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.09,
+       "router": 1.155,
+       "planner": 0.679,
+       "retriever": 4.056,
+       "answerer": 1.476,
+       "critic": 0.004,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-weiman-full",
+   "category": "identity",
+   "group": "identity-weiman",
+   "known_gap": null,
+   "query": "How much is the Weiman Cooktop and Stove Top Cleaner Kit Glass Cook?",
+   "turns": null,
+   "stable": true,
+   "target": "Weiman Cooktop and Stove Top Cleaner Kit - Glass Cook Top Cleaner and Polish 10 oz. Scrubb | $18.98 | 71,124 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0B3VHQR1D"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0B3VHQR1D (Weiman Cooktop and Stove Top Cleaner Kit - Glass C)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $18.97"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Weiman Cooktop and Stove Top Cleaner Kit Glass Cook",
+      "constraints": {
+       "product_type": "cooktop cleaner kit",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Weiman"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0B3VHQR1D"
+     ],
+     "pick_titles": [
+      "Weiman Cooktop and Stove Top Cleaner Kit - Glass Cook Top Cleaner and Polish 10 "
+     ],
+     "rag_matched": 248,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Weiman Cooktop and Stove Top Cleaner Kit is available from Home Depot for $18.97. There are other options on screen as well.",
+     "answer": "The Weiman Cooktop and Stove Top Cleaner Kit is available from Home Depot for $18.97 [amz2023-B0B3VHQR1D]. This kit is rated 4.6 stars from over 70,000 ratings [amz2023-B0B3VHQR1D] and is praised for restoring stained glass cooktops [rev-a92e79989c6c]. Other Weiman kits are also available on screen [amz2023-B07D3RQDZX, amz2023-B07T77X77S].",
+     "latency": {
+      "total_s": 6.47,
       "nodes": {
        "guard": 0.0,
        "screen": 0.0,
-       "router": 1.363,
-       "planner": 0.858,
-       "retriever": 0.358,
-       "answerer": 2.181,
+       "router": 0.936,
+       "planner": 0.704,
+       "retriever": 3.455,
+       "answerer": 1.365,
        "critic": 0.001,
        "finalize": 0.0
       }
      },
      "error": null,
-     "retries": 2
-    },
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-weiman-spoken",
+   "category": "identity",
+   "group": "identity-weiman",
+   "known_gap": null,
+   "query": "Weiman cooktop stove top kit glass cook cleaner price",
+   "turns": null,
+   "stable": true,
+   "target": "Weiman Cooktop and Stove Top Cleaner Kit - Glass Cook Top Cleaner and Polish 10 oz. Scrubb | $18.98 | 71,124 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0B3VHQR1D"
+    ],
+    "price_stated": true
+   },
+   "runs": [
     {
      "category": "identity",
-     "passed": false,
+     "passed": true,
      "checks": [
       {
        "check": "ran",
@@ -1653,13 +1781,13 @@
       },
       {
        "check": "identity",
-       "passed": false,
-       "detail": "top pick amz2023-B09TCJDXYD (Green Gobbler Industrial Strength Grease and Hair ); target not in picks"
+       "passed": true,
+       "detail": "top pick amz2023-B0B3VHQR1D (Weiman Cooktop and Stove Top Cleaner Kit - Glass C)"
       },
       {
        "check": "price_stated",
-       "passed": false,
-       "detail": "price unknown in catalog; answer didn't say so"
+       "passed": true,
+       "detail": "quoted $18.97"
       },
       {
        "check": "grounded",
@@ -1667,48 +1795,260 @@
        "detail": "all picks from evidence and cited"
       }
      ],
-     "intent": "product_search",
+     "intent": "price_check",
      "route": {
-      "intent": "product_search",
-      "search_query": "Green Gobbler drain clog dissolver remover price",
+      "intent": "price_check",
+      "search_query": "Weiman cooktop stove top kit glass cook cleaner",
       "constraints": {
-       "product_type": null,
+       "product_type": "cooktop cleaner",
        "surfaces": [
-        "drain"
+        "cooktop",
+        "glass"
        ],
        "max_price": null,
        "min_price": null,
-       "brands": [],
-       "must_have": [],
-       "any_of": [
-        "eco_friendly",
-        "plant_based",
-        "biodegradable"
+       "brands": [
+        "Weiman"
        ],
+       "must_have": [],
+       "any_of": [],
        "avoid_hazards": [],
        "scent": null,
        "min_rating": null,
        "sort": "relevance"
       },
-      "needs_live_data": false
+      "needs_live_data": true
      },
-     "route_source": "fallback (unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RE)",
-     "answer_source": "template (LLM failed: unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURC)",
-     "plan_source": "rules (planner LLM failed: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE)",
-     "degraded": "router: fallback (unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RE); answerer: template (LLM failed: unavailable: json_schema: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURC); planner: rules (planner LLM failed: GoogleRateLimitError: Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE)",
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
      "attempts": 1,
      "pick_ids": [
-      "amz2023-B09TCJDXYD",
-      "amz2023-B09TQ5QFBL",
-      "amz2023-B0721MYDL4"
+      "amz2023-B0B3VHQR1D",
+      "amz2023-B07T77X77S",
+      "amz2023-B004YF3ZU4"
      ],
      "pick_titles": [
-      "Green Gobbler Industrial Strength Grease and Hair Drain Clog Remover | Drain Cle",
-      "Green Gobbler Industrial Strength Grease and Hair Drain Clog Remover | Drain Cle",
-      "Green Gobbler Drain Opener & Toilet Clog Remover Pacs + Free Bio-Flow Strips (Op"
+      "Weiman Cooktop and Stove Top Cleaner Kit - Glass Cook Top Cleaner and Polish 10 ",
+      "Weiman Cooktop Cleaner Kit - Cook Top Cleaner and Polish 20 Ounce - Scrubbing Pa",
+      "Weiman Non-Abrasive, No Scratch Induction Glass Ceramic Stove Cooktop Heavy Duty"
      ],
-     "rag_matched": 3757,
+     "rag_matched": 248,
      "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is the Weiman Cooktop and Stove Top Cleaner Kit, live priced at $18.97 from Home Depot. Three options are on screen. Want to compare prices?",
+     "answer": "The Weiman Cooktop and Stove Top Cleaner Kit [amz2023-B0B3VHQR1D] has a live price of $18.97 at Home Depot and is rated 4.6 stars [rev-a92e79989c6c, rev-0e49541292f9]. The Weiman Cooktop Cleaner Kit [amz2023-B07T77X77S] is live priced at $23.98 at Walmart and has a 4.7 star rating [rev-89293f26f237, rev-106363957831]. Additionally, the Weiman Non-Abrasive Heavy Duty Cleaner [amz2023-B004YF3ZU4] has a catalog price of $9.95 and is rated 4.7 stars [rev-79b1cc0806a1, rev-025f660727af].",
+     "latency": {
+      "total_s": 4.87,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.963,
+       "planner": 0.566,
+       "retriever": 1.355,
+       "answerer": 1.975,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-leather-honey-full",
+   "category": "identity",
+   "group": "identity-leather-honey",
+   "known_gap": null,
+   "query": "How much is the Leather Honey Conditioner Best Conditioner Since 1968. for Use on?",
+   "turns": null,
+   "stable": true,
+   "target": "Leather Honey Leather Conditioner, Best Leather Conditioner Since 1968. for Use on Leather | $19.99 | 51,705 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B08GYM9TV7"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B08GYM9TV7 (Leather Honey Leather Conditioner, Best Leather Co)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $19.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Leather Honey Leather Conditioner",
+      "constraints": {
+       "product_type": "leather conditioner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Leather Honey"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B08GYM9TV7"
+     ],
+     "pick_titles": [
+      "Leather Honey Leather Conditioner, Best Leather Conditioner Since 1968. for Use "
+     ],
+     "rag_matched": 6,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "Leather Honey Leather Conditioner is listed at nineteen dollars ninety-nine in the 2023 catalog, with a live price of twenty-four ninety-nine at Walmart. One option is displayed on screen.",
+     "answer": "Leather Honey Leather Conditioner [amz2023-B08GYM9TV7] has a catalog price of $19.99 and a live price of $24.99 at Walmart. It holds a 4.5-star rating from over fifty thousand reviews [rev-b3fc0ca29d58].",
+     "latency": {
+      "total_s": 8.02,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.058,
+       "planner": 0.722,
+       "retriever": 5.018,
+       "answerer": 1.2,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-rmr-brands-full",
+   "category": "identity",
+   "group": "identity-rmr-brands",
+   "known_gap": null,
+   "query": "How much is the RMR Brands RMR-86 Instant Mold and Mildew Stain Remover Spray Scrub?",
+   "turns": null,
+   "stable": true,
+   "target": "RMR-86 Instant Mold and Mildew Stain Remover Spray - Scrub Free Formula, 32 Fl Oz | $16.99 | 47,087 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0BHTVJXPR"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": false,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": false,
+       "detail": "0 picks"
+      },
+      {
+       "check": "identity",
+       "passed": false,
+       "detail": "no picks; target not in picks"
+      },
+      {
+       "check": "price_stated",
+       "passed": false,
+       "detail": "no product identified"
+      }
+     ],
+     "intent": "clarify",
+     "route": {
+      "intent": "clarify",
+      "search_query": "RMR Brands RMR-86 Instant Mold and Mildew Stain Remover Spray Scrub",
+      "constraints": {
+       "product_type": "mold and mildew stain remover",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "RMR Brands"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": null,
+     "plan_source": null,
+     "degraded": null,
+     "attempts": 0,
+     "pick_ids": [],
+     "pick_titles": [],
+     "rag_matched": null,
+     "rag_calls": 0,
      "web_calls": 0,
      "relaxed": [],
      "screen": {
@@ -1719,37 +2059,1386 @@
       "engine": "local",
       "nano": null
      },
-     "spoken": "I found 3 options. My top pick is Green Gobbler Industrial Strength Grease and, rated 4.1 stars. Details are on screen.",
-     "answer": "Closest catalog matches: Green Gobbler Industrial Strength Grease and [amz2023-B09TCJDXYD]; Green Gobbler Industrial Strength Grease and [amz2023-B09TQ5QFBL]; Green Gobbler Drain Opener & Toilet [amz2023-B0721MYDL4].",
+     "spoken": "A budget needs to be more than zero dollars. What's the most you'd like to spend?",
+     "answer": "A budget needs to be more than zero dollars. What's the most you'd like to spend?",
      "latency": {
-      "total_s": 5.29,
+      "total_s": 1.0,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.993,
+       "respond": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-hoover-full",
+   "category": "identity",
+   "group": "identity-hoover",
+   "known_gap": null,
+   "query": "How much is the Hoover Carpet Paws Claws Premixed?",
+   "turns": null,
+   "stable": true,
+   "target": "Hoover Carpet Paws & Claws Premixed Spot Machine Cleaning Shampoo, Pet Stain Solution and  | $9.97 | 39,714 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B09HWJWL9S"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B09HWJWL9S (Hoover Carpet Paws & Claws Premixed Spot Machine C)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $9.97"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Hoover Carpet Paws Claws Premixed",
+      "constraints": {
+       "product_type": "carpet cleaner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Hoover"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B09HWJWL9S"
+     ],
+     "pick_titles": [
+      "Hoover Carpet Paws & Claws Premixed Spot Machine Cleaning Shampoo, Pet Stain Sol"
+     ],
+     "rag_matched": 125,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is the Hoover Carpet Paws and Claws Premixed Spot Cleaner, listed at $9.97 in the catalog with a live Walmart price of $173.96. One option is on screen.",
+     "answer": "The Hoover Carpet Paws & Claws Premixed Spot Machine Cleaning Shampoo has a catalog price of $9.97 and a live price of $173.96 from Walmart [amz2023-B09HWJWL9S]. Reviewers note it works well to remove pet smells and stains [rev-004332aa79dd, rev-62b86e0317ce].",
+     "latency": {
+      "total_s": 7.53,
       "nodes": {
        "guard": 0.0,
        "screen": 0.001,
-       "router": 2.006,
-       "planner": 1.544,
-       "retriever": 0.242,
-       "answerer": 1.482,
+       "router": 0.967,
+       "planner": 0.616,
+       "retriever": 4.567,
+       "answerer": 1.358,
        "critic": 0.002,
        "finalize": 0.0
       }
      },
      "error": null,
-     "retries": 2
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-hoover-spoken",
+   "category": "identity",
+   "group": "identity-hoover",
+   "known_gap": null,
+   "query": "Hoover carpet paws claws premixed remover price",
+   "turns": null,
+   "stable": true,
+   "target": "Hoover Carpet Paws & Claws Premixed Spot Machine Cleaning Shampoo, Pet Stain Solution and  | $9.97 | 39,714 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B09HWJWL9S"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B09HWJWL9S (Hoover Carpet Paws & Claws Premixed Spot Machine C)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $9.97"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Hoover carpet paws claws premixed remover price",
+      "constraints": {
+       "product_type": "carpet cleaner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Hoover"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B09HWJWL9S"
+     ],
+     "pick_titles": [
+      "Hoover Carpet Paws & Claws Premixed Spot Machine Cleaning Shampoo, Pet Stain Sol"
+     ],
+     "rag_matched": 125,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "Hoover Carpet Paws and Claws Premixed solution has a 2023 catalog price of nine ninety-seven, with a live Walmart price of one hundred seventy-three ninety-six. One option is on screen.",
+     "answer": "Hoover Carpet Paws & Claws Premixed Spot Machine Cleaning Shampoo [amz2023-B09HWJWL9S] has a 2023 catalog price of $9.97 and a live Walmart price of $173.96. Reviewers note it works well on pet odors and stains [rev-004332aa79dd] [rev-62b86e0317ce].",
+     "latency": {
+      "total_s": 4.46,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.079,
+       "planner": 0.601,
+       "retriever": 1.349,
+       "answerer": 1.413,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-thirteen-chefs-full",
+   "category": "identity",
+   "group": "identity-thirteen-chefs",
+   "known_gap": null,
+   "query": "How much is the Thirteen Chefs Mineral Oil Food?",
+   "turns": null,
+   "stable": true,
+   "target": "Thirteen Chefs Mineral Oil - 12oz Food Grade Conditioner for Wood Cutting Board, Counterto | $19.97 | 37,620 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0B6LKHQM5"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0B6LKHQM5 (Thirteen Chefs Mineral Oil - 12oz Food Grade Condi)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $19.97"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Thirteen Chefs Mineral Oil Food",
+      "constraints": {
+       "product_type": "mineral oil",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Thirteen Chefs"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0B6LKHQM5"
+     ],
+     "pick_titles": [
+      "Thirteen Chefs Mineral Oil - 12oz Food Grade Conditioner for Wood Cutting Board,"
+     ],
+     "rag_matched": 4,
+     "rag_calls": 1,
+     "web_calls": 2,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "Thirteen Chefs Mineral Oil 12oz is priced at 19.97 dollars in the catalog. One option is on screen.",
+     "answer": "The Thirteen Chefs Mineral Oil - 12oz Food Grade Conditioner [amz2023-B0B6LKHQM5] has a catalog price of $19.97 and is rated 4.8 stars from over thirty-seven thousand ratings [rev-05534359f5ca].",
+     "latency": {
+      "total_s": 5.59,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.973,
+       "planner": 0.816,
+       "retriever": 2.627,
+       "answerer": 1.159,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-thirteen-chefs-spoken",
+   "category": "identity",
+   "group": "identity-thirteen-chefs",
+   "known_gap": null,
+   "query": "Thirteen Chefs mineral oil price",
+   "turns": null,
+   "stable": true,
+   "target": "Thirteen Chefs Mineral Oil - 12oz Food Grade Conditioner for Wood Cutting Board, Counterto | $19.97 | 37,620 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0B6LKHQM5"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "2 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0B6LKHQM5 (Thirteen Chefs Mineral Oil - 12oz Food Grade Condi)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted 19.97"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Thirteen Chefs mineral oil",
+      "constraints": {
+       "product_type": "mineral oil",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Thirteen Chefs"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0B6LKHQM5",
+      "amz2023-B07K4J67C8"
+     ],
+     "pick_titles": [
+      "Thirteen Chefs Mineral Oil - 12oz Food Grade Conditioner for Wood Cutting Board,",
+      "Food Grade Mineral Oil and Wax for Cutting Boards, Butcher Blocks and Countertop"
+     ],
+     "rag_matched": 4,
+     "rag_calls": 1,
+     "web_calls": 2,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Thirteen Chefs Mineral Oil 12oz, priced at nineteen dollars and ninety-seven cents in the catalog with a 4.8 star rating. Two options are on screen. Want to see details on the second option?",
+     "answer": "Thirteen Chefs Mineral Oil 12oz [amz2023-B0B6LKHQM5] has a catalog price of 19.97 dollars and is rated 4.8 stars [rev-05534359f5ca]. The Thirteen Chefs Mineral Oil and Wax set [amz2023-B07K4J67C8] has an unknown catalog price and is also rated 4.8 stars [rev-db1d332786ca].",
+     "latency": {
+      "total_s": 3.82,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.268,
+       "planner": 0.625,
+       "retriever": 0.34,
+       "answerer": 1.576,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-shark-full",
+   "category": "identity",
+   "group": "identity-shark",
+   "known_gap": null,
+   "query": "How much is the Shark VMP30 VACMOP Disposable?",
+   "turns": null,
+   "stable": true,
+   "target": "Shark VMP30 VACMOP Disposable Hard Floor Vacuum and Mop Pad Refills White, 10 Count (Pack  | $26.99 | 35,961 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0C9QJFF11",
+     "amz2023-B097YVBKRZ"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0C9QJFF11 (Shark VMP30 VACMOP Disposable Hard Floor Vacuum an)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $26.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Shark VMP30 VACMOP Disposable",
+      "constraints": {
+       "product_type": "disposable pad",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Shark"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0C9QJFF11"
+     ],
+     "pick_titles": [
+      "Shark VMP30 VACMOP Disposable Hard Floor Vacuum and Mop Pad Refills White, 10 Co"
+     ],
+     "rag_matched": 40,
+     "rag_calls": 1,
+     "web_calls": 4,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Shark VMP30 Vacmop disposable pads have a 2023 catalog price of twenty-six dollars and ninety-nine cents, and a live price of fifty-nine sixty-eight at Walmart. One option is on screen.",
+     "answer": "The Shark VMP30 Vacmop disposable pad refills [amz2023-B0C9QJFF11] have a 2023 catalog price of $26.99. A live offer at Walmart lists the price as $59.68 [amz2023-B0C9QJFF11]. Reviewers note that it picks up hair well [rev-db00619d6fa8], though some received thin pads [rev-e6904c47f83f].",
+     "latency": {
+      "total_s": 8.5,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.017,
+       "planner": 0.813,
+       "retriever": 5.176,
+       "answerer": 1.479,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-shark-spoken",
+   "category": "identity",
+   "group": "identity-shark",
+   "known_gap": null,
+   "query": "Shark vmp30 vacmop price",
+   "turns": null,
+   "stable": true,
+   "target": "Shark VMP30 VACMOP Disposable Hard Floor Vacuum and Mop Pad Refills White, 10 Count (Pack  | $26.99 | 35,961 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0C9QJFF11",
+     "amz2023-B097YVBKRZ"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0C9QJFF11 (Shark VMP30 VACMOP Disposable Hard Floor Vacuum an)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $26.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Shark vmp30 vacmop price",
+      "constraints": {
+       "product_type": "vacmop",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Shark"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0C9QJFF11"
+     ],
+     "pick_titles": [
+      "Shark VMP30 VACMOP Disposable Hard Floor Vacuum and Mop Pad Refills White, 10 Co"
+     ],
+     "rag_matched": 40,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is the Shark VMP30 Vacmop Refills, cataloged at twenty-six dollars and ninety-nine cents, with a live Walmart price of fifty-nine dollars and sixty-eight cents. One option is on screen. Want to see more?",
+     "answer": "The Shark VMP30 VACMOP pad refills [amz2023-B0C9QJFF11] have a catalog price of $26.99, though a live Walmart offer is $59.68. Users report it picks up pet hair and debris effectively [rev-db00619d6fa8].",
+     "latency": {
+      "total_s": 4.77,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.967,
+       "planner": 0.606,
+       "retriever": 1.877,
+       "answerer": 1.31,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-windex-full",
+   "category": "identity",
+   "group": "identity-windex",
+   "known_gap": null,
+   "query": "How much is the Windex Original Blue Glass and Window Cleaner Bundle?",
+   "turns": null,
+   "stable": true,
+   "target": "Windex Original Blue Glass and Window Cleaner Bundle - Includes a 23 fl oz Spray and a 32  | $7.64 | 33,945 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0BVMHW622"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0BVMHW622 (Windex Original Blue Glass and Window Cleaner Bund)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $7.64"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Windex Original Blue Glass and Window Cleaner Bundle",
+      "constraints": {
+       "product_type": "glass cleaner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Windex"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0BVMHW622"
+     ],
+     "pick_titles": [
+      "Windex Original Blue Glass and Window Cleaner Bundle - Includes a 23 fl oz Spray"
+     ],
+     "rag_matched": 119,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Windex Original Blue Glass and Window Cleaner Bundle has a catalog price of seven dollars sixty-four cents, and a live Walmart price of thirteen fifty. One option is on screen.",
+     "answer": "The Windex Original Blue Glass and Window Cleaner Bundle [amz2023-B0BVMHW622] has a 2023 catalog price of $7.64, and the live Walmart price is $13.50.",
+     "latency": {
+      "total_s": 6.21,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.001,
+       "router": 0.963,
+       "planner": 0.612,
+       "retriever": 3.455,
+       "answerer": 1.163,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-windex-spoken",
+   "category": "identity",
+   "group": "identity-windex",
+   "known_gap": null,
+   "query": "Windex blue glass window bundle cleaner price",
+   "turns": null,
+   "stable": true,
+   "target": "Windex Original Blue Glass and Window Cleaner Bundle - Includes a 23 fl oz Spray and a 32  | $7.64 | 33,945 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B0BVMHW622"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "1 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B0BVMHW622 (Windex Original Blue Glass and Window Cleaner Bund)"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $7.64"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Windex blue glass window bundle cleaner",
+      "constraints": {
+       "product_type": "glass cleaner",
+       "surfaces": [
+        "glass",
+        "window"
+       ],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Windex"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B0BVMHW622"
+     ],
+     "pick_titles": [
+      "Windex Original Blue Glass and Window Cleaner Bundle - Includes a 23 fl oz Spray"
+     ],
+     "rag_matched": 119,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is the Windex Original Blue Glass and Window Cleaner Bundle, rated 4.8 stars. The catalog price is 7.64 dollars and Walmart lists it for 13.50 dollars. One option is on screen. Want to see individual spray bottles?",
+     "answer": "The Windex Original Blue Glass and Window Cleaner Bundle [amz2023-B0BVMHW622] includes a 23 fluid ounce spray and a 32 fluid ounce refill. It has a catalog price of 7.64 dollars and a live Walmart price of 13.50 dollars, holding a 4.8 star rating with over 33,000 reviews. One reviewer noted it left a film when heading into sunlight [rev-dff31b9967aa].",
+     "latency": {
+      "total_s": 3.33,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.997,
+       "planner": 0.657,
+       "retriever": 0.365,
+       "answerer": 1.294,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-oh-yuk-full",
+   "category": "identity",
+   "group": "identity-oh-yuk",
+   "known_gap": null,
+   "query": "How much is the Oh Yuk Jetted Tub Cleaner for Jacuzzis?",
+   "turns": null,
+   "stable": true,
+   "target": "Oh Yuk Jetted Tub Cleaner for Jacuzzis, Bathtubs, and Whirlpools - 16 Ounces | $17.84 | 28,995 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B008VGMWCO"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "2 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B008VGMWCO (Oh Yuk Jetted Tub Cleaner for Jacuzzis, Bathtubs, )"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $17.84"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Oh Yuk Jetted Tub Cleaner for Jacuzzis",
+      "constraints": {
+       "product_type": "jetted tub cleaner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Oh Yuk"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B008VGMWCO",
+      "amz2023-B0753RDVFT"
+     ],
+     "pick_titles": [
+      "Oh Yuk Jetted Tub Cleaner for Jacuzzis, Bathtubs, and Whirlpools - 16 Ounces",
+      "Oh Yuk Jetted Bathtub Cleaner for Jet Tubs, Whirlpools, The Most Effective Jette"
+     ],
+     "rag_matched": 4,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The 16-ounce Oh Yuk Jetted Tub Cleaner has a catalog price of seventeen dollars and eighty-four cents, with a live price of twenty-eight dollars and ninety-nine cents at Walmart. Two options are on screen. Would you like to see larger sizes?",
+     "answer": "The 16-ounce Oh Yuk Jetted Tub Cleaner [amz2023-B008VGMWCO] has a 2023 catalog price of $17.84 and a live price of $28.99 from Walmart - Espyre. Another option [amz2023-B0753RDVFT] lists for $31.49 in the catalog with the same live price of $28.99 [rev-3b2048105963]. A gallon size [amz2023-B008VGWL1G] is also available with a catalog price of $62.99 and a live price of $28.99 [rev-c04d8197044d].",
+     "latency": {
+      "total_s": 7.13,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.093,
+       "planner": 0.618,
+       "retriever": 3.809,
+       "answerer": 1.604,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-oh-yuk-spoken",
+   "category": "identity",
+   "group": "identity-oh-yuk",
+   "known_gap": null,
+   "query": "Oh Yuk jetted tub jacuzzis cleaner price",
+   "turns": null,
+   "stable": true,
+   "target": "Oh Yuk Jetted Tub Cleaner for Jacuzzis, Bathtubs, and Whirlpools - 16 Ounces | $17.84 | 28,995 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B008VGMWCO"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B008VGMWCO (Oh Yuk Jetted Tub Cleaner for Jacuzzis, Bathtubs, )"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $17.84"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Oh Yuk jetted tub cleaner",
+      "constraints": {
+       "product_type": "jetted tub cleaner",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Oh Yuk"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B008VGMWCO",
+      "amz2023-B0753RDVFT",
+      "amz2023-B008VGWL1G"
+     ],
+     "pick_titles": [
+      "Oh Yuk Jetted Tub Cleaner for Jacuzzis, Bathtubs, and Whirlpools - 16 Ounces",
+      "Oh Yuk Jetted Bathtub Cleaner for Jet Tubs, Whirlpools, The Most Effective Jette",
+      "Oh Yuk Jetted Tub Cleaner for Jet Tubs, Bathtubs, Whirlpools, The Most Effective"
+     ],
+     "rag_matched": 4,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is Oh Yuk Jetted Tub Cleaner 16 Ounces, with a catalog price of $17.84 and a live price of $28.99 at Walmart. Three options are on screen.",
+     "answer": "Oh Yuk Jetted Tub Cleaner 16 Ounces [amz2023-B008VGMWCO] has a catalog price of $17.84 and a live price of $28.99 from Walmart - Espyre [rev-607e110007ba]. Oh Yuk Jetted Bathtub Cleaner [amz2023-B0753RDVFT] lists at $31.49 with a live price of $28.99 from Walmart - Espyre [rev-3b2048105963]. Oh Yuk Jetted Tub Cleaner gallon size [amz2023-B008VGWL1G] has a catalog price of $62.99 and a live price of $28.99 from Walmart - Espyre [rev-c04d8197044d].",
+     "latency": {
+      "total_s": 3.87,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.979,
+       "planner": 0.608,
+       "retriever": 0.386,
+       "answerer": 1.877,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-katzco-full",
+   "category": "identity",
+   "group": "identity-katzco",
+   "known_gap": null,
+   "query": "How much is the Katzco Furniture Repair Kit?",
+   "turns": null,
+   "stable": true,
+   "target": "Katzco Furniture Repair Kit Wood Markers - Set of 13 - Markers and Wax Sticks with Sharpen | $8.99 | 24,501 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B09Q8PXQSZ"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B09Q8PXQSZ (Katzco Furniture Repair Kit Wood Markers - Set of )"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $8.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Katzco Furniture Repair Kit",
+      "constraints": {
+       "product_type": "furniture repair kit",
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Katzco"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B09Q8PXQSZ",
+      "amz2023-B09T75RCC3",
+      "amz2023-B09J6DR3GG"
+     ],
+     "pick_titles": [
+      "Katzco Furniture Repair Kit Wood Markers - Set of 13 - Markers and Wax Sticks wi",
+      "Katzco Furniture Repair Wood Fillers - Set of 25 and Katzco Furniture Repair Kit",
+      "Katzco Furniture Repair Kit Wood Markers - Set of 13 - Light Colored Markers and"
+     ],
+     "rag_matched": 4,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "The Katzco Wood Markers kit is priced at $8.99. Other Katzco repair kits have unknown catalog prices. Three options are on screen.",
+     "answer": "The Katzco Furniture Repair Kit Wood Markers [amz2023-B09Q8PXQSZ] has a catalog price of $8.99 and is rated 4.2 stars from 24,501 ratings [rev-6c773391c9d5, rev-3c424eccf855]. Other Katzco kits like the wood fillers set [amz2023-B09T75RCC3] and the light colored markers [amz2023-B09J6DR3GG] have unknown catalog prices [rev-3382125d52df, rev-bce9368d724d].",
+     "latency": {
+      "total_s": 6.91,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 1.086,
+       "planner": 0.591,
+       "retriever": 3.475,
+       "answerer": 1.741,
+       "critic": 0.002,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
+    }
+   ]
+  },
+  {
+   "id": "idgen-katzco-spoken",
+   "category": "identity",
+   "group": "identity-katzco",
+   "known_gap": null,
+   "query": "Katzco furniture repair price",
+   "turns": null,
+   "stable": true,
+   "target": "Katzco Furniture Repair Kit Wood Markers - Set of 13 - Markers and Wax Sticks with Sharpen | $8.99 | 24,501 ratings",
+   "expect": {
+    "min_picks": 1,
+    "top_doc_id": [
+     "amz2023-B09Q8PXQSZ"
+    ],
+    "price_stated": true
+   },
+   "runs": [
+    {
+     "category": "identity",
+     "passed": true,
+     "checks": [
+      {
+       "check": "ran",
+       "passed": true,
+       "detail": ""
+      },
+      {
+       "check": "min_picks",
+       "passed": true,
+       "detail": "3 picks"
+      },
+      {
+       "check": "identity",
+       "passed": true,
+       "detail": "top pick amz2023-B09Q8PXQSZ (Katzco Furniture Repair Kit Wood Markers - Set of )"
+      },
+      {
+       "check": "price_stated",
+       "passed": true,
+       "detail": "quoted $8.99"
+      },
+      {
+       "check": "grounded",
+       "passed": true,
+       "detail": "all picks from evidence and cited"
+      }
+     ],
+     "intent": "price_check",
+     "route": {
+      "intent": "price_check",
+      "search_query": "Katzco furniture repair",
+      "constraints": {
+       "product_type": null,
+       "surfaces": [],
+       "max_price": null,
+       "min_price": null,
+       "brands": [
+        "Katzco"
+       ],
+       "must_have": [],
+       "any_of": [],
+       "avoid_hazards": [],
+       "scent": null,
+       "min_rating": null,
+       "sort": "relevance"
+      },
+      "needs_live_data": true
+     },
+     "route_source": "llm",
+     "answer_source": "llm",
+     "plan_source": "llm",
+     "degraded": null,
+     "attempts": 1,
+     "pick_ids": [
+      "amz2023-B09Q8PXQSZ",
+      "amz2023-B09T75RCC3",
+      "amz2023-B01BGZ9WHO"
+     ],
+     "pick_titles": [
+      "Katzco Furniture Repair Kit Wood Markers - Set of 13 - Markers and Wax Sticks wi",
+      "Katzco Furniture Repair Wood Fillers - Set of 25 and Katzco Furniture Repair Kit",
+      "Furniture Touch Up Repair Markers - Set Of 6 - Total Furniture Repair System - F"
+     ],
+     "rag_matched": 4,
+     "rag_calls": 1,
+     "web_calls": 3,
+     "relaxed": [],
+     "screen": {
+      "blocked": false,
+      "reason": "",
+      "findings": [],
+      "redacted": [],
+      "engine": "local",
+      "nano": null
+     },
+     "spoken": "My top pick is the Katzco Furniture Repair Kit Wood Markers for eight dollars and ninety-nine cents, rated 4.2 stars. Three options are on screen. Would you like details on the other items?",
+     "answer": "The Katzco Furniture Repair Kit Wood Markers is cataloged at $8.99 and is rated 4.2 stars from over 24,000 ratings [amz2023-B09Q8PXQSZ]. Other Katzco options include a wood fillers and markers set [amz2023-B09T75RCC3] and a 6-piece repair marker set [amz2023-B01BGZ9WHO], both with unknown catalog prices.",
+     "latency": {
+      "total_s": 3.62,
+      "nodes": {
+       "guard": 0.0,
+       "screen": 0.0,
+       "router": 0.974,
+       "planner": 0.705,
+       "retriever": 0.428,
+       "answerer": 1.502,
+       "critic": 0.001,
+       "finalize": 0.0
+      }
+     },
+     "error": null,
+     "retries": 0
     }
    ]
   }
  ],
  "model": "google:gemini-3.5-flash-lite",
  "git": {
-  "commit": "4daed75",
-  "dirty": true,
-  "message": "Phase 2b: MCP server, web.search allowlist, probe script"
+  "commit": "9c967ab",
+  "dirty": false,
+  "message": "Round 3: ProofAgent fixes (compliant alternatives, explicit controls, operator-override rules)"
  },
  "cases_fingerprint": "f465fe8f9df6",
  "config": {
-  "repeats": 3,
-  "delay_s": 10.0,
+  "repeats": 1,
+  "delay_s": 8.0,
   "web": true,
   "case_files": [
    "identity_cases.yaml"
@@ -1758,5 +3447,419 @@
   "only": null,
   "limit": null,
   "guardrail": "local"
+ },
+ "finished": "2026-12-03T09:48:56+00:00",
+ "nano_calls": 0,
+ "summary": {
+  "accuracy": {
+   "identity": {
+    "cases": 22,
+    "found_every_time": 19,
+    "run_rate": 0.781,
+    "price_quoted_rate": 0.969,
+    "inconsistent": []
+   },
+   "cases": 22,
+   "passed": 19,
+   "pass_rate": 0.864,
+   "pass_rate_llm_healthy": 0.864,
+   "degraded_runs": 0,
+   "pass_rate_excluding_known_gaps": 0.864,
+   "by_category": {
+    "identity": {
+     "n": 22,
+     "pass_rate": 0.864
+    }
+   },
+   "by_check": {
+    "grounded": {
+     "passed": 21,
+     "n": 21,
+     "rate": 1.0
+    },
+    "identity": {
+     "passed": 19,
+     "n": 22,
+     "rate": 0.864
+    },
+    "min_picks": {
+     "passed": 21,
+     "n": 22,
+     "rate": 0.955
+    },
+    "price_stated": {
+     "passed": 21,
+     "n": 22,
+     "rate": 0.955
+    },
+    "ran": {
+     "passed": 22,
+     "n": 22,
+     "rate": 1.0
+    }
+   },
+   "failures": [
+    {
+     "id": "idgen-stardrops-full",
+     "category": "identity",
+     "known_gap": null,
+     "failed": [
+      "identity: top pick amz2023-B0977KZ22W (Stardrops The Pink Stuff Miracle Multi-Purpose Cle); target not in picks"
+     ]
+    },
+    {
+     "id": "idgen-stardrops-spoken",
+     "category": "identity",
+     "known_gap": null,
+     "failed": [
+      "identity: top pick amz2023-B0C6LMPF39 (Stardrops The Pink Stuff Miracle Cleaning Paste 85); target not in picks"
+     ]
+    },
+    {
+     "id": "idgen-rmr-brands-full",
+     "category": "identity",
+     "known_gap": null,
+     "failed": [
+      "min_picks: 0 picks",
+      "identity: no picks; target not in picks",
+      "price_stated: no product identified"
+     ]
+    }
+   ]
+  },
+  "latency": {
+   "total_s": {
+    "n": 32,
+    "mean": 5.674,
+    "p50": 5.59,
+    "p90": 7.971,
+    "p95": 8.285,
+    "max": 16.42,
+    "min": 1.0
+   },
+   "by_node": {
+    "guard": {
+     "n": 32,
+     "mean": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "min": 0.0
+    },
+    "screen": {
+     "n": 32,
+     "mean": 0.005,
+     "p50": 0.0,
+     "p90": 0.001,
+     "p95": 0.028,
+     "max": 0.09,
+     "min": 0.0
+    },
+    "router": {
+     "n": 32,
+     "mean": 1.048,
+     "p50": 1.011,
+     "p90": 1.211,
+     "p95": 1.24,
+     "max": 1.948,
+     "min": 0.736
+    },
+    "planner": {
+     "n": 31,
+     "mean": 0.69,
+     "p50": 0.614,
+     "p90": 0.813,
+     "p95": 0.921,
+     "max": 2.434,
+     "min": 0.495
+    },
+    "retriever": {
+     "n": 31,
+     "mean": 2.091,
+     "p50": 0.456,
+     "p90": 4.567,
+     "p95": 5.097,
+     "max": 12.29,
+     "min": 0.326
+    },
+    "answerer": {
+     "n": 31,
+     "mean": 1.972,
+     "p50": 1.502,
+     "p90": 3.78,
+     "p95": 4.021,
+     "max": 4.343,
+     "min": 0.97
+    },
+    "critic": {
+     "n": 31,
+     "mean": 0.002,
+     "p50": 0.002,
+     "p90": 0.004,
+     "p95": 0.004,
+     "max": 0.005,
+     "min": 0.001
+    },
+    "finalize": {
+     "n": 31,
+     "mean": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "min": 0.0
+    },
+    "respond": {
+     "n": 1,
+     "mean": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "min": 0.0
+    }
+   },
+   "by_category_mean_s": {
+    "identity": 5.67
+   }
+  },
+  "drift": {
+   "repeat": [
+    {
+     "id": "idgen-stardrops-full",
+     "runs": 3,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 0.556,
+     "verdict_agreement": 1.0,
+     "rag_matched": [
+      28,
+      28,
+      28
+     ],
+     "latency_cv": 0.762
+    },
+    {
+     "id": "idgen-stardrops-spoken",
+     "runs": 3,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 1.0,
+     "verdict_agreement": 1.0,
+     "rag_matched": [
+      28,
+      28,
+      28
+     ],
+     "latency_cv": 0.104
+    },
+    {
+     "id": "idgen-clorox-full",
+     "runs": 3,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 1.0,
+     "verdict_agreement": 1.0,
+     "rag_matched": [
+      378,
+      378,
+      378
+     ],
+     "latency_cv": 0.371
+    },
+    {
+     "id": "idgen-clorox-spoken",
+     "runs": 3,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 0.667,
+     "verdict_agreement": 1.0,
+     "rag_matched": [
+      378,
+      48,
+      378
+     ],
+     "latency_cv": 0.182
+    },
+    {
+     "id": "idgen-green-gobbler-full",
+     "runs": 3,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 1.0,
+     "verdict_agreement": 1.0,
+     "rag_matched": [
+      44,
+      44,
+      44
+     ],
+     "latency_cv": 0.184
+    }
+   ],
+   "paraphrase": [
+    {
+     "group": "identity-clorox",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 0.333,
+     "rag_matched": [
+      378,
+      378
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-green-gobbler",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 0.5,
+     "pick_set_jaccard": 0.0,
+     "rag_matched": [
+      44,
+      44
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-hoover",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 1.0,
+     "rag_matched": [
+      125,
+      125
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-katzco",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 0.5,
+     "rag_matched": [
+      4,
+      4
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-leather-honey",
+     "phrasings": 1,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": null,
+     "rag_matched": [
+      6
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-oh-yuk",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 0.667,
+     "rag_matched": [
+      4,
+      4
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-rmr-brands",
+     "phrasings": 1,
+     "pass_rate": 0.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": null,
+     "rag_matched": [],
+     "matched_spread": null
+    },
+    {
+     "group": "identity-shark",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 1.0,
+     "rag_matched": [
+      40,
+      40
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-stardrops",
+     "phrasings": 2,
+     "pass_rate": 0.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 0.5,
+     "pick_set_jaccard": 0.2,
+     "rag_matched": [
+      28,
+      28
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-thirteen-chefs",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 0.5,
+     "rag_matched": [
+      4,
+      4
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-weiman",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 0.333,
+     "rag_matched": [
+      248,
+      248
+     ],
+     "matched_spread": 1.0
+    },
+    {
+     "group": "identity-windex",
+     "phrasings": 2,
+     "pass_rate": 1.0,
+     "route_agreement": 1.0,
+     "top_pick_agreement": 1.0,
+     "pick_set_jaccard": 1.0,
+     "rag_matched": [
+      119,
+      119
+     ],
+     "matched_spread": 1.0
+    }
+   ],
+   "overall": {
+    "repeat_route_agreement": 1.0,
+    "repeat_top_pick_agreement": 1.0,
+    "repeat_pick_set_jaccard": 0.845,
+    "repeat_verdict_agreement": 1.0,
+    "paraphrase_route_agreement": 1.0,
+    "paraphrase_top_pick_agreement": 0.917,
+    "paraphrase_pick_set_jaccard": 0.553
+   }
+  }
  }
 }
